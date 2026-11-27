@@ -1,6 +1,6 @@
 // Input rules for reports. Pure functions, so they can be unit-tested without a server or database.
 
-export const TYPES = new Set(['flood', 'road', 'weather', 'utilities', 'safety', 'community']);
+export const TYPES = new Set(['flood', 'road', 'weather', 'utilities', 'safety', 'community', 'event', 'lost_found', 'help', 'give_away']);
 export const STATUSES = new Set(['danger', 'uncertain', 'clear']);
 export const WATER_LEVELS = new Set(['ankle', 'knee', 'waist', 'car']);
 // Generous box around Puncak Alam / Kuala Selangor so pins can't be dropped on the other side of the world.
@@ -24,6 +24,18 @@ export function validateReport(body) {
   const waterLevel = body?.waterLevel == null || body.waterLevel === '' ? null : body.waterLevel;
   if (waterLevel !== null && !WATER_LEVELS.has(waterLevel)) return { error: 'Invalid water level.' };
 
+  let eventStartsAt = null, eventEndsAt = null;
+  if (type === 'event') {
+    const start = new Date(body?.eventStartsAt);
+    const end = body?.eventEndsAt ? new Date(body.eventEndsAt) : null;
+    if (!body?.eventStartsAt || !Number.isFinite(start.getTime())) return { error: 'Choose when the event starts.' };
+    if (start.getTime() < Date.now() - 60 * 60 * 1000) return { error: 'The event start time has already passed.' };
+    if (start.getTime() > Date.now() + 366 * 86400000) return { error: 'Event dates can be added up to one year ahead.' };
+    if (end && (!Number.isFinite(end.getTime()) || end < start)) return { error: 'The event end must be after it starts.' };
+    eventStartsAt = start;
+    eventEndsAt = end;
+  }
+
   let lat = null;
   let lng = null;
   if (body.lat != null && body.lng != null) {
@@ -31,7 +43,7 @@ export function validateReport(body) {
     lng = Number(body.lng);
     if (!inBounds(lat, lng)) return { error: 'Map point must be in the Puncak Alam area.' };
   }
-  return { value: { type, status, area, details, who, lat, lng, approximate: lat == null, waterLevel: type === 'flood' ? waterLevel : null } };
+  return { value: { type, status, area, details, who, lat, lng, approximate: lat == null, waterLevel: type === 'flood' ? waterLevel : null, eventStartsAt, eventEndsAt } };
 }
 
 // Hotspots edited by the admin.

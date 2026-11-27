@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#102b2c" />
-  <title>Puncak Alam Community Alerts</title>
+  <meta name="theme-color" content="#143e35" />
+  <title>Jiran Puncak Alam · Community Board</title>
   <!--OG-->
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Banjir PA" />
+  <meta name="apple-mobile-web-app-title" content="Jiran PA" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="anonymous" />
   <style>
     :root{--ink:#122b2b;--muted:#71807c;--paper:#f5f6f0;--white:#fff;--line:#e5e9e1;--green:#1e6658;--green2:#dff1e7;--lime:#d3ef72;--orange:#e87947;--orangebg:#fff0e7;--red:#b9493e;--redbg:#fff0ee;--blue:#e9f1f2;--shadow:0 16px 48px #17333112;--radius:22px}
@@ -60,6 +60,7 @@
     .map-error{position:absolute;inset:0;display:grid;place-items:center;padding:22px;text-align:center;color:#52615d;font-size:13px}
     .map-pin-hint{font-size:10px;color:#667670;margin:0 20px 14px}
     .filters{display:flex;gap:7px;padding:0 20px 13px;overflow-x:auto}
+    .map-section{border-top:1px solid var(--line);margin-top:8px;padding-top:18px}
     .filter{border:1px solid var(--line);background:white;border-radius:99px;padding:7px 11px;color:#63716d;font-size:11px;font-weight:700;white-space:nowrap}
     .filter.active{background:#173c38;color:#fff;border-color:#173c38}
     .feed{padding:0 14px 14px;display:flex;flex-direction:column;gap:9px;max-height:500px;overflow-y:auto}
@@ -71,6 +72,7 @@
     .report-meta{font-size:10px;color:#7d8984;margin-top:3px}
     .report p{font-size:12px;color:#52615d;margin:6px 0 0}
     .report-tag{border-radius:7px;background:#fff1e9;color:#a55435;font-size:9px;text-transform:uppercase;letter-spacing:.06em;font-weight:800;padding:5px 7px;white-space:nowrap}
+    .report-tag.category{background:#eaf1ed;color:#3e6155}
     .report-tag.clear{background:#e8f5ed;color:#327451}
     .report-tag.uncertain{background:#fff7df;color:#816b29}
     .empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}
@@ -149,7 +151,7 @@
     .photo-preview img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
     /* ---- photos in reports ---- */
     .report-body{min-width:0}
-    .report-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+    .report-head{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap}
     .report-head .report-tag{flex:none}
     .report-main{display:flex;gap:10px;align-items:flex-start;margin-top:5px}
     .report-text{flex:1;min-width:0}
@@ -280,13 +282,163 @@
       .site-footer{padding:6px 16px calc(96px + env(safe-area-inset-bottom))}
       .shell{padding-bottom:12px}
     }
+
+    /* Jiran visual system: warm neighbourhood journal, forest green and citron. */
+    :root{
+      --ink:#17352f;--muted:#71827b;--paper:#f3f3ec;--white:#fffefa;--line:#e3e8dd;
+      --green:#245f4d;--green2:#e8f2e8;--lime:#d5ef78;--orange:#df8655;--orangebg:#fff1e7;
+      --red:#b64c43;--redbg:#fff0ed;--blue:#e9f1f2;--shadow:0 18px 54px #193b3210;--radius:24px;
+    }
+    body{background:linear-gradient(180deg,#eef1e8 0,#f7f6f0 410px);color:var(--ink);font-family:Inter,"Segoe UI",ui-sans-serif,system-ui,sans-serif;line-height:1.52}
+    .top{position:sticky;top:0;z-index:30;background:#f7f7f1ed;color:var(--ink);border-bottom:1px solid #e3e8dd;backdrop-filter:blur(16px);padding-top:12px;padding-bottom:12px}
+    .brand{font-size:15px;font-weight:800;letter-spacing:-.035em}
+    .brand-mark{width:40px;height:40px;border-radius:14px;background:var(--green);color:var(--lime);box-shadow:0 5px 14px #143d2a20}
+    .brand-mark svg{width:23px}
+    .top-right{color:#586c63;gap:11px}
+    .lang-switch{border-color:#dce4d8;background:#fffefa}
+    .lang-switch button{color:#52665d;padding:8px 11px}
+    .lang-switch button[aria-pressed="true"]{background:var(--green);color:#fff}
+    .auth-btn{background:var(--green);border-color:var(--green);border-radius:999px;padding:9px 15px;font-size:12px}
+    .auth-btn:hover{background:#184a3b}
+    .auth-user{color:var(--green)}
+    .admin-link{color:var(--green);border-color:#d4dfd4;border-radius:999px;padding:7px 12px}
+    .admin-link:hover{background:#eaf0e6}
+    .shell{max-width:1160px;padding:30px 26px 58px}
+    .welcome{position:relative;isolation:isolate;overflow:hidden;min-height:238px;align-items:center;padding:34px 38px;margin-bottom:20px;border-radius:28px;background:radial-gradient(ellipse at 86% 12%,#3a765d 0,transparent 43%),linear-gradient(125deg,#143e35 0%,#1d5948 100%);box-shadow:0 18px 42px #163d3020}
+    .welcome::after{content:"";position:absolute;z-index:-1;width:270px;height:270px;right:6%;top:50%;transform:translateY(-50%);border:1px solid #d5ef7838;border-radius:50%;box-shadow:0 0 0 28px #d5ef7810,0 0 0 58px #d5ef7808}
+    .welcome>div{position:relative;z-index:1}
+    .eyebrow{color:var(--lime);font-size:10px;letter-spacing:.16em}
+    .welcome h1{max-width:700px;color:#fffdf3;font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,4.4vw,52px);font-weight:500;letter-spacing:-.045em;line-height:1.04;margin:9px 0 12px}
+    .welcome p{max-width:620px;color:#d0e0d4;font-size:14px;line-height:1.65}
+    .welcome .actions{margin-left:auto}
+    .welcome .btn{background:var(--lime);color:#173d31;border:0;border-radius:999px;padding:14px 19px;box-shadow:0 8px 20px #061e162e;font-size:13px}
+    .welcome .btn:hover{background:#e3f69e;transform:translateY(-2px)}
+    .btn{border-radius:12px;background:var(--green);box-shadow:0 5px 14px #1e665817;transition:transform .18s,background .18s,box-shadow .18s}
+    .btn:hover{background:#184a3b;box-shadow:0 8px 19px #1e66581e}
+    .btn.secondary{background:#fffefa;border-color:var(--line)}
+    .notice{align-items:center;gap:12px;padding:12px 15px;background:#fffefa;border:1px solid #e7e9de;border-radius:15px;color:#586b61;font-size:12px;box-shadow:0 4px 18px #203e3210}
+    .notice b{color:#284b3d}
+    .feed-tools,.directory-tools{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+    .search-wrap{display:flex;align-items:center;gap:8px;flex:1;min-width:210px;background:#fffefa;border:1px solid var(--line);border-radius:13px;padding:0 12px;color:var(--muted)}
+    .search-wrap input{border:0!important;background:transparent!important;box-shadow:none!important;min-width:0}
+    #areaFilter{border:1px solid var(--line);border-radius:13px;background:#fffefa;padding:11px;color:var(--ink)}
+    .inbox-empty{padding:24px;color:var(--muted);text-align:center;border:1px dashed var(--line);border-radius:14px}
+    .inbox-dialog{width:min(760px,calc(100vw - 24px));max-width:none;border:1px solid var(--line);border-radius:22px;padding:22px;background:var(--white);color:var(--ink)}.inbox-dialog::backdrop{background:#10251fcc;backdrop-filter:blur(3px)}.inbox-dialog .modal-head p{margin:0;color:var(--muted);font-size:12px}.inbox-layout{display:grid;grid-template-columns:minmax(180px,.72fr) 1.3fr;min-height:380px;gap:12px}.inbox-threads,.inbox-chat{border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:55vh}.inbox-threads{padding:6px}.thread-item{display:grid;width:100%;text-align:left;padding:11px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}.thread-item.active,.thread-item:hover{background:var(--green2)}.thread-item span{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.thread-item i{font-style:normal;color:var(--green)}.inbox-chat{display:flex;flex-direction:column;padding:12px}.inbox-messages{flex:1;overflow:auto}.inbox-messages h3{font-size:13px}.message{max-width:88%;margin:8px 0;padding:9px 12px;border-radius:13px;background:#eef2e9}.message.mine{margin-left:auto;background:#e2f1d6}.message p{margin:0}.message small{font-size:10px;color:var(--muted)}.message-form{display:flex;gap:8px;margin-top:10px}.message-form input{min-width:0;flex:1}
+    .inbox-count{margin-left:2px;border-radius:99px;background:#e88a56;color:white;padding:2px 6px;font-size:10px;font-weight:800}
+    @media(max-width:650px){.inbox-layout{grid-template-columns:1fr;min-height:0}.inbox-threads{max-height:155px}.inbox-chat{min-height:260px}.inbox-dialog{padding:16px}}
+    .notice-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#edf4dc;font-size:15px;flex:none}
+    .notice-small{color:#879188}
+    .tools{margin:0 0 15px}
+    .tool-btn{background:#fffefa;border-color:#dfe6dc;border-radius:999px;padding:9px 14px;color:#35594a;font-size:11px;box-shadow:0 3px 10px #173b3010}
+    .tool-btn:hover{background:#edf3e9}
+    .tool-btn.on{background:#e7f2e7;border-color:#ccdfcc;color:#245f4d}
+    .panel{background:#fffefa;border:1px solid #e3e8dd;border-radius:24px;box-shadow:0 18px 54px #193b3210}
+    .panel-head{padding:24px 26px 16px;align-items:center}
+    .panel-head h2{font-size:19px;letter-spacing:-.035em}
+    .panel-head p{font-size:12px;color:#819087}
+    .live-label{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid #e2eade;border-radius:99px;background:#f5f8ef;color:#617a69;font-size:9px;letter-spacing:.1em}
+    .live-label i{background:#76b58b;box-shadow:0 0 0 4px #76b58b1c}
+    .filters{gap:8px;padding:0 26px 17px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .filters::-webkit-scrollbar{display:none}
+    .filter{border:1px solid #e4e9e0;background:#f8f8f2;border-radius:999px;padding:8px 13px;color:#607168;font-size:11px;font-weight:700;transition:.16s}
+    .filter:hover{border-color:#b8cdb7;background:#eff4e9;color:#284e3d}
+    .filter.active{background:#235d4b;color:#fff;border-color:#235d4b;box-shadow:0 4px 12px #235d4b24}
+    .feed{max-height:none;overflow:visible;padding:0 26px 24px;gap:11px}
+    .report{background:#fff;border:1px solid #e6eae2;border-radius:17px;padding:16px;grid-template-columns:11px 1fr;gap:11px;box-shadow:0 3px 12px #193b3208;transition:border-color .16s,transform .16s,box-shadow .16s}
+    .report:hover{border-color:#cbd9c8;transform:translateY(-1px);box-shadow:0 8px 20px #193b3210}
+    .report-dot{width:9px;height:9px;margin-top:7px;background:#d6a44c;box-shadow:0 0 0 4px #d6a44c20}
+    .report-dot.danger{background:#d87758;box-shadow:0 0 0 4px #d8775820}
+    .report-dot.clear{background:#57a078;box-shadow:0 0 0 4px #57a07820}
+    .report-title{font-size:14px;letter-spacing:-.015em;color:#203e34}
+    .report-meta{font-size:10px;color:#8a968d}
+    .report p{font-size:12px;color:#566b60;line-height:1.6}
+    .report-tag{border-radius:999px;background:#fff0e9;color:#a7563c;font-size:9px;letter-spacing:.055em;padding:5px 9px}
+    .report-tag.category{background:#edf3e8;color:#46694f}
+    .report-tag.clear{background:#e9f4e9;color:#397657}
+    .report-tag.uncertain{background:#fff5dc;color:#8b6d29}
+    .report-actions{gap:7px}
+    .act{border-color:#e4e9e1;background:#f7f8f2;color:#486255;border-radius:999px;padding:7px 11px;transition:.16s}
+    .act:hover{background:#edf3e9;border-color:#cfddcf}
+    .act.good{background:#eaf4e9;border-color:#d7e7d5;color:#397452}
+    .act.wa{background:#eef7ee;border-color:#d4e9d7;color:#357748}
+    .act.flag{background:#fffaf6;border-color:#eee2d9;color:#9a6654}
+    .act.danger{background:#fff0ed;border-color:#f1d6d1;color:#a2453b}
+    .act.more.on{background:#235d4b;color:#fff;border-color:#235d4b}
+    .empty{margin:0 26px 22px;padding:34px 18px;border:1px dashed #d8e2d4;border-radius:18px;background:linear-gradient(135deg,#f8faf3,#fffefa);color:#7a8980;font-size:13px}
+    .empty::before{content:"";display:grid;place-items:center;width:40px;height:40px;margin:0 auto 12px;border-radius:50%;background:radial-gradient(circle,#78945d 0 4px,#e7f0d4 4.5px);}
+    .map-section{margin:0 26px 26px;padding-top:20px;border-top:1px solid #e7ebe3}
+    .map-section .panel-head{padding:0 0 13px}
+    .map{height:340px;margin:0 0 13px;border:1px solid #e5e9e0;border-radius:18px;background:#edf1e8}
+    .map-caption{border:1px solid #e7ebe3;border-radius:99px;padding:7px 11px;color:#597063;box-shadow:0 3px 10px #142b2b10}
+    .hotspot-bar{margin:0 4px 12px}
+    .hs-toggle{color:#65766c;font-size:11px}
+    .hs-list{margin:0 0 12px;border-color:#e3e8dd;border-radius:15px}
+    .hs-item{background:#fffefa;border-color:#edf0e9}
+    .bottom-note{color:#89948c}
+    .bottom-note a{color:#376f58}
+    .site-footer{color:#77877d}
+    .dev-name{background:#e4efc2;color:#294837;transform:none}
+    .donate-btn{border-color:#e2e9cb;background:#f7faec;color:#50642c}
+    .donate-btn:hover{background:#eef5d9}
+    dialog{border-radius:22px;background:#fffefa;overflow-x:hidden}
+    dialog::backdrop{background:#102b2588;backdrop-filter:blur(5px)}
+    .modal-head{background:#fffefa;border-color:#e8ece4}
+    .modal-head h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:22px;letter-spacing:-.02em}
+    .x{background:#f0f3eb;color:#52665b;border-radius:50%;width:34px;height:34px}
+    .field label{color:#3d594b;font-size:11px;letter-spacing:.01em}
+    .field input,.field select,.field textarea{border-color:#dfe7dc;border-radius:12px;background:#fffefa}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:#6e9a79;box-shadow:0 0 0 3px #6e9a7920}
+    .form-note{background:#f4f6e9;color:#68754a;border-radius:12px;line-height:1.5}
+    .toast{background:#194b3d;border-radius:999px;box-shadow:0 12px 30px #142d2540}
+    :focus-visible{outline:3px solid #95bd62!important;outline-offset:2px}
+    @media(max-width:640px){
+      .top{padding:9px 13px}
+      .brand{font-size:13px}
+      .brand-mark{width:34px;height:34px;border-radius:12px}
+      .shell{padding:14px 12px calc(94px + env(safe-area-inset-bottom))}
+      .welcome{min-height:0;padding:24px 20px 22px;margin-bottom:13px;border-radius:22px}
+      .welcome::after{width:160px;height:160px;right:-40px;top:75%}
+      .eyebrow{font-size:9px}
+      .welcome h1{max-width:440px;font-size:34px;line-height:1.05;margin:8px 0 9px}
+      .welcome p{max-width:420px;font-size:12px;line-height:1.55}
+      .notice{align-items:flex-start;padding:10px 11px;margin-bottom:10px;border-radius:13px}
+      .notice-icon{width:27px;height:27px;font-size:14px}
+      .tools{margin:0 0 12px}
+      .tool-btn{font-size:10px;padding:9px 11px}
+      .panel{border-radius:20px}
+      .panel-head{padding:18px 16px 13px}
+      .panel-head h2{font-size:18px}
+      .filters{padding:0 16px 15px;gap:7px}
+      .filter{padding:8px 11px;font-size:11px}
+      .feed{padding:0 10px 16px;gap:9px}
+      .report{padding:13px;border-radius:15px;gap:5px 9px}
+      .report-title{font-size:13px}
+      .report-meta{font-size:10px;line-height:1.5}
+      .report p{font-size:12px}
+      .report-tag{font-size:8px;padding:4px 8px}
+      .act{font-size:10px;min-height:34px;padding:7px 9px}
+      .map-section{margin:0 14px 17px;padding-top:16px}
+      .map-section .panel-head{padding:0 0 11px}
+      .map{height:300px;min-height:260px;margin:0 0 10px;border-radius:14px}
+      .hotspot-bar{margin:0 1px 9px;gap:8px}
+      .hs-toggle{font-size:10px}
+      .hs-list{margin:0 0 10px}
+      .empty{margin:0 10px 16px;padding:27px 14px}
+      .fab{background:var(--green);color:#fff;border-radius:999px;box-shadow:0 9px 25px #153b2f3b}
+      .fab:active{transform:scale(.98)}
+      .toast{bottom:calc(74px + env(safe-area-inset-bottom))}
+      .modal-head{background:#fffefa}
+      .form-buttons{background:#fffefa}
+      .site-footer{padding:8px 16px calc(96px + env(safe-area-inset-bottom))}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
   <header class="top">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5 20 6v5.7c0 5-3.4 8.1-8 9.8-4.6-1.7-8-4.8-8-9.8V6l8-3.5Z" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 13.2c1.8-1.2 3.1-1.2 4.8 0 1.7 1.2 3.1 1.2 5 0M8.2 16.1c1.2-.8 2.2-.8 3.4 0 1.2.8 2.2.8 3.5 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
-      <span data-t="brand">Puncak Alam Community Alerts</span>
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m2.5 10 6.5-6 6.5 6v10h-13zM14 12l4-3.5 4 3.5v8h-8" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 13h2.5v2.5H6zM17 14h2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+      <span data-t="brand">Jiran Puncak Alam</span>
     </div>
     <div class="top-right">
       <div class="lang-switch" role="group" data-t-aria="lang_label" aria-label="Language">
@@ -311,42 +463,56 @@
     </section>
 
     <div class="notice">
-      <span class="notice-icon" aria-hidden="true">⚠️</span>
+      <span class="notice-icon" aria-hidden="true">💬</span>
       <div><span data-t-html="notice"></span><small class="notice-small" data-t="notice_retention"></small></div>
     </div>
 
     <div class="tools">
+      <button type="button" class="tool-btn inbox-tool" id="inboxOpenBtn" hidden><span aria-hidden="true">✉️</span><span data-t="inbox_btn"></span><span class="inbox-count" id="inboxCount" hidden></span></button>
       <button type="button" class="tool-btn" id="notifyBtn" hidden><span aria-hidden="true">🔔</span><span id="notifyLabel"></span></button>
       <button type="button" class="tool-btn" id="installBtn" hidden><span aria-hidden="true">📲</span><span data-t="install_btn"></span></button>
     </div>
 
     <section class="layout">
-      <div class="panel">
+      <div class="panel" id="boardPanel">
         <div class="panel-head">
           <div><h2 data-t="map_title"></h2><p data-t="map_sub"></p></div>
           <span class="live-label"><i></i><span data-t="live_label"></span></span>
         </div>
-        <div class="map" id="map" role="application" data-t-aria="map_aria">
-          <span class="map-caption" data-t="map_caption"></span>
+        <div class="feed-tools">
+          <label class="search-wrap"><span aria-hidden="true">⌕</span><input type="search" id="boardSearch" data-t-ph="board_search_ph" /></label>
+          <select id="areaFilter" aria-label="Filter by area"><option value="all" data-t="area_all"></option></select>
         </div>
-        <div class="hotspot-bar">
-          <label class="hs-toggle"><input type="checkbox" id="hsToggle" checked /><span class="hs-swatch" aria-hidden="true"></span><span data-t="hs_toggle"></span></label>
-          <label class="hs-toggle"><input type="checkbox" id="radarToggle" /><span aria-hidden="true">🌧️</span><span data-t="radar_toggle"></span></label>
-          <span class="radar-time" id="radarTime"></span>
-          <span class="hs-hint" data-t="hs_hint"></span>
-          <button type="button" class="hs-list-btn" id="hsListBtn" aria-expanded="false" aria-controls="hsList"></button>
-        </div>
-        <div class="hs-list" id="hsList" hidden></div>
         <div class="filters" role="group" data-t-aria="filters_aria">
           <button class="filter active" data-filter="all" data-t="f_all"></button>
-          <button class="filter" data-filter="flood" data-t="f_flood"></button>
+          <button class="filter" data-filter="community" data-t="f_community"></button>
+          <button class="filter" data-filter="event" data-t="f_event"></button>
+          <button class="filter" data-filter="lost_found" data-t="f_lost_found"></button>
+          <button class="filter" data-filter="help" data-t="f_help"></button>
+          <button class="filter" data-filter="give_away" data-t="f_give_away"></button>
           <button class="filter" data-filter="road" data-t="f_road"></button>
-          <button class="filter" data-filter="weather" data-t="f_weather"></button>
           <button class="filter" data-filter="utilities" data-t="f_utilities"></button>
           <button class="filter" data-filter="safety" data-t="f_safety"></button>
-          <button class="filter" data-filter="community" data-t="f_community"></button>
+          <button class="filter" data-filter="flood" data-t="f_flood"></button>
+          <button class="filter" data-filter="weather" data-t="f_weather"></button>
         </div>
         <div class="feed" id="feed"></div>
+        <section class="map-section">
+          <div class="panel-head">
+            <div><h2 data-t="map_section_title"></h2><p data-t="map_geo_sub"></p></div>
+          </div>
+          <div class="map" id="map" role="application" data-t-aria="map_aria">
+            <span class="map-caption" data-t="map_caption"></span>
+          </div>
+          <div class="hotspot-bar">
+            <label class="hs-toggle"><input type="checkbox" id="hsToggle" /><span class="hs-swatch" aria-hidden="true"></span><span data-t="hs_toggle"></span></label>
+            <label class="hs-toggle"><input type="checkbox" id="radarToggle" /><span aria-hidden="true">🌧️</span><span data-t="radar_toggle"></span></label>
+            <span class="radar-time" id="radarTime"></span>
+            <span class="hs-hint" data-t="hs_hint"></span>
+            <button type="button" class="hs-list-btn" id="hsListBtn" aria-expanded="false" aria-controls="hsList"></button>
+          </div>
+          <div class="hs-list" id="hsList" hidden></div>
+        </section>
       </div>
     </section>
 
@@ -368,10 +534,14 @@
       <div class="form">
         <div class="form-row">
           <div class="field"><label for="rArea" data-t="f_area"></label><input id="rArea" required maxlength="70" data-t-ph="f_area_ph" /></div>
-          <div class="field"><label for="rType" data-t="f_type"></label><select id="rType"><option value="flood" data-t="type_flood"></option><option value="road" data-t="type_road"></option><option value="weather" data-t="type_weather"></option><option value="utilities" data-t="type_utilities"></option><option value="safety" data-t="type_safety"></option><option value="community" data-t="type_community"></option></select></div>
+          <div class="field"><label for="rType" data-t="f_type"></label><select id="rType"><option value="community" data-t="type_community"></option><option value="event" data-t="type_event"></option><option value="lost_found" data-t="type_lost_found"></option><option value="help" data-t="type_help"></option><option value="give_away" data-t="type_give_away"></option><option value="road" data-t="type_road"></option><option value="utilities" data-t="type_utilities"></option><option value="safety" data-t="type_safety"></option><option value="flood" data-t="type_flood"></option><option value="weather" data-t="type_weather"></option></select></div>
+        </div>
+        <div class="form-row event-fields" id="eventFields" hidden>
+          <div class="field"><label for="eventStartsAt" data-t="event_start"></label><input id="eventStartsAt" type="datetime-local" /></div>
+          <div class="field"><label for="eventEndsAt" data-t="event_end"></label><input id="eventEndsAt" type="datetime-local" /></div>
         </div>
         <div class="form-row">
-          <div class="field"><label for="rStatus" data-t="f_status"></label><select id="rStatus"><option value="danger" data-t="status_danger_opt"></option><option value="uncertain" data-t="status_uncertain_opt"></option><option value="clear" data-t="status_clear_opt"></option></select></div>
+          <div class="field" id="statusField"><label for="rStatus" data-t="f_status"></label><select id="rStatus"><option value="danger" data-t="status_danger_opt"></option><option value="uncertain" data-t="status_uncertain_opt"></option><option value="clear" data-t="status_clear_opt"></option></select></div>
           <div class="field"><label for="rName" data-t="f_name"></label><input id="rName" maxlength="40" data-t-ph="f_name_ph" /></div>
         </div>
         <div class="field" id="levelField">
@@ -390,6 +560,7 @@
             <button class="btn secondary small" type="button" id="choosePin" data-t="f_spot_btn"></button>
             <span id="pinStatus" class="pin-status"></span>
           </div>
+          <small class="field-hint" data-t="f_spot_hint"></small>
         </div>
         <div class="field">
           <label for="rPhoto" data-t="f_photo"></label>
@@ -454,6 +625,11 @@
     </form>
   </dialog>
 
+  <dialog id="inboxDialog" class="inbox-dialog">
+    <div class="modal-head"><div><h2 data-t="inbox_title"></h2><p data-t="inbox_sub"></p></div><button class="x" type="button" data-close data-t-aria="close">×</button></div>
+    <div class="inbox-layout"><div class="inbox-threads" id="inboxThreads"></div><div class="inbox-chat"><div class="inbox-messages" id="inboxMessages"></div><form id="messageForm" class="message-form" hidden><input id="messageDraft" maxlength="1000" data-t-ph="message_ph" required /><button class="btn small" type="submit" data-t="message_send"></button></form></div></div>
+  </dialog>
+
   <button class="fab" type="button" id="reportFab" data-t="report_btn"></button>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -462,21 +638,21 @@
     // Short, everyday wording on purpose: many readers are older residents.
     const STR = {
       ms: {
-        page_title: 'Amaran Banjir Puncak Alam',
-        brand: 'Amaran Banjir Puncak Alam',
+        page_title: 'Jiran Puncak Alam · Papan Komuniti',
+        brand: 'Jiran Puncak Alam',
         lang_label: 'Bahasa',
-        eyebrow: 'Puncak Alam · laporan penduduk',
-        headline: 'Di mana banjir sekarang?',
-        lead: 'Lihat laporan banjir dan jalan dari penduduk. Nampak banjir? Laporkan di sini.',
-        report_btn: '＋ Lapor banjir',
-        notice: '<b>Jangan redah air banjir.</b> Tengok masa dan tempat laporan dulu. Kecemasan? Telefon <a href="tel:999">999</a>.',
-        notice_retention: 'Laporan dan gambar dipadam sendiri selepas 7 hari.',
-        map_title: 'Peta banjir',
-        map_sub: 'Laporan terkini dari penduduk',
-        live_label: 'Dari penduduk',
+        eyebrow: 'Puncak Alam · ruang untuk jiran',
+        headline: 'Apa yang berlaku di kawasan kita?',
+        lead: 'Cari acara, barang hilang, bantuan jiran dan makluman setempat. Kongsi sesuatu yang berguna.',
+        report_btn: '＋ Kongsi dengan jiran',
+        notice: '<b>Makluman dikongsi oleh penduduk dan belum disahkan.</b> Jangan kongsi maklumat peribadi. Kecemasan? Telefon <a href="tel:999">999</a>.',
+        notice_retention: 'Makluman dipadam selepas 7 hari; acara kekal sehingga seminggu selepas tarikh acara.',
+        map_title: 'Papan komuniti', map_section_title: 'Peta kejiranan', map_geo_sub: 'Hanya makluman dengan pin lokasi dipaparkan di sini.',
+        map_sub: 'Makluman dan perkara berguna dari kawasan kita',
+        live_label: 'Dikongsi jiran',
         map_aria: 'Peta Puncak Alam',
         map_caption: 'Tekan peta untuk pilih tempat',
-        hs_toggle: 'Tempat selalu banjir',
+        hs_toggle: 'Tempat pernah banjir (bermusim)',
         hs_hint: 'Tekan peta untuk pilih tempat laporan.',
         hs_see: 'Lihat senarai',
         hs_hide: 'Tutup senarai',
@@ -484,38 +660,43 @@
         hs_flooded_days: 'Banjir {n} hari',
         hs_popup_note: 'Dari laporan penduduk, Apr 2025 – Nov 2026. Tempat anggaran.',
         hs_source: 'Dari mesej banjir dalam group WhatsApp "UPDATE BANDAR PUNCAK ALAM", Apr 2025 – Nov 2026. "Hari" ialah berapa hari tempat itu dilapor banjir. Tempat adalah anggaran.',
-        filters_aria: 'Tapis laporan',
-        f_all: 'Semua', f_flood: 'Banjir', f_road: 'Jalan', f_weather: 'Hujan', f_utilities: 'Utiliti', f_safety: 'Keselamatan', f_community: 'Komuniti',
+        filters_aria: 'Tapis makluman komuniti', board_search_ph: 'Cari acara, servis atau tempat…', area_all: 'Semua kawasan',
+        f_all: 'Semua', f_flood: 'Banjir', f_road: 'Jalan', f_weather: 'Cuaca', f_utilities: 'Utiliti', f_safety: 'Keselamatan', f_community: 'Makluman', f_event: 'Acara', f_lost_found: 'Hilang & jumpa', f_help: 'Bantuan', f_give_away: 'Percuma',
+        inbox_btn: 'Mesej jiran', inbox_title: 'Mesej peribadi', inbox_sub: 'Urus bantuan dan pertanyaan tanpa kongsi nombor telefon.', inbox_empty: 'Belum ada mesej. Buka acara atau tawaran jiran untuk mula berhubung.', inbox_select: 'Pilih perbualan untuk baca mesej.', inbox_new: 'Mesej baru tentang', message_ph: 'Tulis mesej ringkas…', message_send: 'Hantar', act_contact: 'Mesej secara peribadi', act_contact_s: 'Mesej', act_close_post: 'Tandakan selesai / sudah diambil', tag_closed: 'Selesai', act_calendar: 'Simpan dalam kalendar',
+        sign_in_to_message: 'Log masuk dulu untuk mesej jiran. Perbualan hanya boleh dilihat oleh anda dan pemilik post.', sign_in_to_post: 'Log masuk untuk post acara, barang hilang, bantuan atau barang percuma supaya jiran boleh membalas secara peribadi.', contact_anon: 'Pemilik post ini perlu log masuk untuk menerima mesej peribadi.', t_message_sent: 'Mesej dihantar secara peribadi.', t_post_closed: 'Post ditandakan selesai.',
+        post_closed_error: 'Post ini sudah ditutup.', event_start_required: 'Pilih masa mula acara.', event_start_past: 'Masa mula acara sudah berlalu.', event_too_far: 'Acara boleh ditambah sehingga setahun lebih awal.', event_end_invalid: 'Masa tamat mesti selepas masa mula.',
         bottom_note: 'Kecemasan? Telefon',
         sign_in: 'Log masuk', sign_out: 'Log keluar', signed_in: 'Dah log masuk.',
         name_locked: 'Nama Google anda digunakan',
-        form_title: 'Lapor banjir atau jalan',
-        form_sub: 'Beritahu di mana dan apa yang anda nampak.',
+        form_title: 'Kongsi dengan jiran',
+        form_sub: 'Pilih jenis makluman, kemudian beritahu tempat dan butirannya.',
         close: 'Tutup',
-        f_area: 'Tempat atau jalan', f_area_ph: 'cth: Fasa 1, dekat lampu isyarat',
-        f_type: 'Jenis', type_flood: 'Banjir / air naik', type_road: 'Masalah jalan', type_weather: 'Hujan lebat', type_utilities: 'Gangguan utiliti', type_safety: 'Bahaya / kecemasan', type_community: 'Makluman komuniti',
+        f_area: 'Kawasan atau tempat', f_area_ph: 'cth: Fasa 1, dekat lampu isyarat',
+        f_type: 'Apa yang ingin dikongsi?', type_flood: 'Banjir / air naik', type_road: 'Masalah jalan', type_weather: 'Hujan lebat', type_utilities: 'Gangguan utiliti', type_safety: 'Bahaya / kecemasan', type_community: 'Makluman setempat', type_event: 'Acara setempat', type_lost_found: 'Barang hilang / dijumpai', type_help: 'Minta / tawar bantuan', type_give_away: 'Beri barang percuma',
+        event_start: 'Tarikh & masa mula', event_end: 'Tamat (tak wajib)',
         f_status: 'Apa yang anda nampak?',
-        status_danger_opt: 'Banjir / air naik', status_uncertain_opt: 'Hati-hati / belum pasti', status_clear_opt: 'Dah surut / boleh lalu',
+        status_danger_opt: 'Perlu perhatian / dilaporkan', status_uncertain_opt: 'Berhati-hati / belum pasti', status_clear_opt: 'Selesai / sudah selamat',
+        status_flood_danger: 'Banjir / air naik', status_flood_uncertain: 'Hati-hati / belum pasti', status_flood_clear: 'Dah surut / boleh lalu',
         f_name: 'Nama (tak wajib)', f_name_ph: 'Nama anda',
-        f_spot: 'Tempat di peta (tak wajib)', f_spot_btn: '📍 Pilih di peta', spot_none: 'Belum pilih', spot_picked: 'Tempat dipilih ✓',
+        f_spot: 'Tempat di peta (tak wajib)', f_spot_btn: '📍 Pilih di peta', f_spot_hint: 'Letak pin jika makluman ini berkait dengan tempat tertentu.', spot_none: 'Belum pilih', spot_picked: 'Tempat dipilih ✓',
         f_photo: 'Gambar (tak wajib)', f_photo_btn: '📷 Tambah gambar', f_photo_remove: 'Buang',
         f_photo_hint: 'Elak gambar muka orang dan nombor plat kereta.',
-        f_details: 'Cerita sikit', f_details_ph: 'Paras air, tanda tempat, arah jalan…',
-        form_note: 'Masa laporan direkod sendiri.',
-        cancel: 'Batal', send: 'Hantar laporan', sending: 'Sedang hantar…',
-        tag_danger: 'Banjir', tag_uncertain: 'Belum pasti', tag_clear: 'Boleh lalu', tag_later_clear: 'Dah surut', tag_other: 'Laporan',
-        act_map: 'Lihat di peta', act_clear: 'Dah surut', act_remove: 'Padam',
-        act_map_s: 'Peta', act_confirm_s: 'Nampak', act_clear_s: 'Surut', act_more: 'Lagi: kongsi, lapor salah', tap_more: 'Tekan untuk baca penuh',
+        f_details: 'Butiran', f_details_ph: 'Apa yang jiran perlu tahu? Sertakan tarikh, masa atau tanda tempat jika membantu.',
+        form_note: 'Jangan masukkan nombor telefon, alamat rumah atau maklumat peribadi orang lain. Makluman dipadam selepas 7 hari; acara kekal sehingga seminggu selepas tarikh acara.',
+        cancel: 'Batal', send: 'Kongsi makluman', sending: 'Sedang hantar…',
+        tag_danger: 'Perlu perhatian', tag_uncertain: 'Belum pasti', tag_clear: 'Selesai', tag_later_clear: 'Selesai', tag_other: 'Makluman',
+        act_map: 'Lihat di peta', act_clear: 'Tandakan selesai', act_remove: 'Padam', act_useful: 'Tandakan sebagai berguna', act_useful_s: 'Berguna',
+        act_map_s: 'Peta', act_confirm_s: 'Saya pun nampak', act_clear_s: 'Selesai', act_more: 'Lagi: kongsi, lapor salah', tap_more: 'Tekan untuk baca penuh',
         by: 'oleh {who}', anon: 'Penduduk', approx: 'tempat anggaran', verified: 'Dihantar semasa log masuk', photo_alt: 'Gambar dari laporan',
         age_now: 'baru tadi', age_min: '{n} minit lalu', age_hr: '{n} jam lalu', age_day: '{n} hari lalu',
-        empty: 'Tiada laporan dalam 24 jam lepas. Nampak banjir? Laporkan.',
-        older_show: 'Tunjuk {n} laporan lama', older_hide: 'Sorok laporan lama',
+        empty: 'Belum ada makluman di sini. Jadilah jiran pertama yang berkongsi sesuatu yang berguna.',
+        older_show: 'Tunjuk {n} makluman lama', older_hide: 'Sorok makluman lama',
         load_error: 'Tak dapat muat laporan. Semak internet dan <button type="button" class="link-btn" data-act="retry">cuba lagi</button>.',
         map_error: 'Peta tak dapat dimuat. Laporan masih ada di bawah.',
         t_pick: 'Tekan peta untuk pilih tempat.', t_picked: 'Tempat dipilih ✓',
-        t_posted: 'Laporan dihantar. Terima kasih!',
-        confirm_clear: 'Tandakan "{area}" dah surut? Pin banjir hanya dibuang bila 3 orang tandakan surut.', t_cleared: 'Terima kasih! Ditanda dah surut.',
-        act_clear_n: 'Dah surut ({n}/3)', act_clear_voted: '✅ Anda dah tanda ({n}/3)', t_clear_vote: 'Terima kasih! {n}/3 orang dah tanda surut. Pin banjir dibuang bila cukup 3 orang.',
+        t_posted: 'Makluman dikongsi. Terima kasih!',
+        confirm_clear: 'Tandakan makluman di "{area}" sebagai selesai? Ia akan ditutup selepas 3 jiran mengesahkan.', t_cleared: 'Terima kasih! Makluman ditandakan selesai.',
+        act_clear_n: 'Tandakan selesai ({n}/3)', act_clear_voted: '✅ Anda dah sahkan ({n}/3)', t_clear_vote: 'Terima kasih! {n}/3 jiran dah sahkan. Makluman ditutup bila cukup 3 orang.',
         confirm_remove: 'Padam laporan "{area}"? Tak boleh batal.', t_removed: 'Laporan dipadam.',
         t_network: 'Masalah internet. Cuba lagi.', t_failed: 'Tak berjaya. Cuba lagi.',
         t_photo_wait: 'Sedang sediakan gambar…', t_photo_bad: 'Tak dapat guna gambar ni. Cuba gambar lain.',
@@ -543,7 +724,7 @@
         radar_toggle: 'Radar hujan', radar_time: 'Radar {time}', radar_fail: 'Radar hujan tak dapat dimuat sekarang.',
         install_btn: 'Pasang app', t_installed: 'App dipasang!',
         install_ios: 'Untuk pasang: tekan butang Kongsi (□↑) di Safari, kemudian pilih "Add to Home Screen".',
-        notify_btn: 'Amaran banjir dekat saya', notify_on: 'Amaran aktif ({km} km)',
+        notify_btn: 'Amaran banjir dekat saya', notify_on: 'Amaran banjir aktif ({km} km)',
         nt_title: 'Amaran banjir dekat saya', nt_sub: 'Kami beritahu bila ada laporan banjir dekat tempat yang anda pilih.',
         nt_where: 'Tempat', nt_use_gps: '📍 Lokasi saya', nt_use_map: '🗺️ Pilih di peta', nt_radius: 'Jarak',
         nt_note: 'Boleh matikan bila-bila masa.', nt_on: 'Hidupkan amaran', nt_off: 'Matikan amaran',
@@ -551,8 +732,8 @@
         nt_denied: 'Notifikasi disekat. Benarkan notifikasi untuk laman ini dalam tetapan browser.',
         nt_ios: 'Di iPhone, pasang app dulu (Kongsi → Add to Home Screen), kemudian buka app itu untuk hidupkan amaran.',
         nt_done: 'Amaran dihidupkan ✓', nt_stopped: 'Amaran dimatikan.', nt_fail: 'Tak dapat hidupkan amaran. Cuba lagi.',
-        footer_a: 'Dibina dengan ☕ dan sedikit hujan oleh',
-        footer_b: '🌧️',
+        footer_a: 'Dibina untuk jiran-jiran Puncak Alam oleh',
+        footer_b: '🏡',
         footer_sub: 'Untuk jiran-jiran Puncak Alam. Jaga diri, jaga jiran.',
         donate_btn: '☕ Belanja kopi dev', donate_title: '☕ Belanja kopi dev',
         donate_text: 'App ni percuma untuk semua, tiada iklan. Kalau rasa ia membantu, boleh belanja akmalhanif secawan kopi ☕ Tak belanja pun tak apa!',
@@ -560,21 +741,21 @@
         donate_zoom: 'Tekan gambar untuk besarkan.', donate_save: 'Simpan gambar QR', donate_note: 'Ikhlas sahaja, app ni tetap percuma. Terima kasih banyak! 🙏',
       },
       en: {
-        page_title: 'Puncak Alam Community Alerts',
-        brand: 'Puncak Alam Community Alerts',
+        page_title: 'Puncak Alam Neighbours · Community Board',
+        brand: 'Puncak Alam Neighbours',
         lang_label: 'Language',
-        eyebrow: 'Puncak Alam · reports from residents',
-        headline: 'Where is it flooded now?',
-        lead: 'See local safety alerts, service disruptions and community updates. Share what is happening nearby.',
-        report_btn: '＋ Report a flood',
-        notice: '<b>Never drive or walk through floodwater.</b> Check when and where a report was made. Emergency? Call <a href="tel:999">999</a>.',
-        notice_retention: 'Reports and photos are deleted automatically after 7 days.',
-        map_title: 'Community map',
-        map_sub: 'Latest reports from residents',
-        live_label: 'From residents',
+        eyebrow: 'Puncak Alam · neighbours helping neighbours',
+        headline: 'What’s happening around us?',
+        lead: 'Find local events, lost items, neighbourly help and useful updates. Share something your community can use.',
+        report_btn: '＋ Share with neighbours',
+        notice: '<b>Posts are shared by residents and may not be verified.</b> Don’t post private information. Emergency? Call <a href="tel:999">999</a>.',
+        notice_retention: 'Posts are removed after 7 days; events stay until a week after they happen.',
+        map_title: 'Community board', map_section_title: 'Neighbourhood map', map_geo_sub: 'Only posts with a chosen location pin appear here.',
+        map_sub: 'Useful updates and posts from around the neighbourhood',
+        live_label: 'Shared by neighbours',
         map_aria: 'Map of Puncak Alam',
         map_caption: 'Tap the map to pick a spot',
-        hs_toggle: 'Places that often flood',
+        hs_toggle: 'Past flood spots (seasonal)',
         hs_hint: 'Tap the map to pick a spot for your report.',
         hs_see: 'See list',
         hs_hide: 'Hide list',
@@ -582,38 +763,43 @@
         hs_flooded_days: 'Flooded on {n} days',
         hs_popup_note: 'From residents’ reports, Apr 2025 – Nov 2026. Approximate spot.',
         hs_source: 'From flood messages in the WhatsApp group "UPDATE BANDAR PUNCAK ALAM", Apr 2025 – Nov 2026. "Days" means how many days the spot was reported flooded. Spots are approximate.',
-        filters_aria: 'Filter reports',
-        f_all: 'All', f_flood: 'Flood', f_road: 'Roads', f_weather: 'Rain', f_utilities: 'Utilities', f_safety: 'Safety', f_community: 'Community',
+        filters_aria: 'Filter community posts', board_search_ph: 'Search events, services or places…', area_all: 'All areas',
+        f_all: 'All', f_flood: 'Flood', f_road: 'Roads', f_weather: 'Weather', f_utilities: 'Utilities', f_safety: 'Safety', f_community: 'Updates', f_event: 'Events', f_lost_found: 'Lost & found', f_help: 'Help', f_give_away: 'Free stuff',
+        inbox_btn: 'Neighbour inbox', inbox_title: 'Private messages', inbox_sub: 'Coordinate help and questions without sharing phone numbers.', inbox_empty: 'No messages yet. Open an event or neighbour offer to get in touch.', inbox_select: 'Choose a conversation to read messages.', inbox_new: 'New message about', message_ph: 'Write a short message…', message_send: 'Send', act_contact: 'Message privately', act_contact_s: 'Message', act_close_post: 'Mark done / claimed', tag_closed: 'Closed', act_calendar: 'Save to calendar',
+        sign_in_to_message: 'Sign in to message a neighbour. Only you and the post owner can see the conversation.', sign_in_to_post: 'Sign in to post events, lost items, help requests or free items so neighbours can reply privately.', contact_anon: 'This post owner needs to sign in before they can receive private messages.', t_message_sent: 'Private message sent.', t_post_closed: 'Post marked complete.',
+        post_closed_error: 'This post is already closed.', event_start_required: 'Choose when the event starts.', event_start_past: 'The event start time has passed.', event_too_far: 'Events can be added up to one year ahead.', event_end_invalid: 'The event end must be after its start.',
         bottom_note: 'Emergency? Call',
         sign_in: 'Sign in', sign_out: 'Sign out', signed_in: 'Signed in.',
         name_locked: 'Your Google name is used',
-        form_title: 'Share a community alert',
-        form_sub: 'Tell us where it is and what you see.',
+        form_title: 'Share with your neighbours',
+        form_sub: 'Choose a post type, then add the place and useful details.',
         close: 'Close',
-        f_area: 'Place or road', f_area_ph: 'e.g. Fasa 1, near the traffic lights',
-        f_type: 'Type', type_flood: 'Flood / water rising', type_road: 'Road problem', type_weather: 'Heavy rain', type_utilities: 'Power / water / internet outage', type_safety: 'Hazard / emergency', type_community: 'Community update',
+        f_area: 'Area or nearby place', f_area_ph: 'e.g. Fasa 1, near the traffic lights',
+        f_type: 'What are you sharing?', type_flood: 'Flood / water rising', type_road: 'Road problem', type_weather: 'Heavy rain', type_utilities: 'Power / water / internet outage', type_safety: 'Safety concern', type_community: 'Local update', type_event: 'Local event', type_lost_found: 'Lost or found item', type_help: 'Ask for / offer help', type_give_away: 'Give something away',
+        event_start: 'Start date & time', event_end: 'End time (optional)',
         f_status: 'What do you see?',
-        status_danger_opt: 'Flooded / water rising', status_uncertain_opt: 'Be careful / not sure', status_clear_opt: 'Clear / can pass',
+        status_danger_opt: 'Needs attention / reported', status_uncertain_opt: 'Use caution / unconfirmed', status_clear_opt: 'Resolved / safe now',
+        status_flood_danger: 'Flooded / water rising', status_flood_uncertain: 'Use caution / not confirmed', status_flood_clear: 'Water down / can pass',
         f_name: 'Name (optional)', f_name_ph: 'Your name',
-        f_spot: 'Spot on the map (optional)', f_spot_btn: '📍 Pick on map', spot_none: 'Not picked yet', spot_picked: 'Spot picked ✓',
+        f_spot: 'Place on the map (optional)', f_spot_btn: '📍 Pick on map', f_spot_hint: 'Add a pin when the post is about a particular place.', spot_none: 'Not picked yet', spot_picked: 'Spot picked ✓',
         f_photo: 'Photo (optional)', f_photo_btn: '📷 Add photo', f_photo_remove: 'Remove',
         f_photo_hint: 'Please avoid people’s faces and car number plates.',
-        f_details: 'A few details', f_details_ph: 'Water level, landmark, which direction…',
-        form_note: 'The time is added for you.',
-        cancel: 'Cancel', send: 'Send report', sending: 'Sending…',
-        tag_danger: 'Flooded', tag_uncertain: 'Not sure yet', tag_clear: 'Clear', tag_later_clear: 'Now clear', tag_other: 'Report',
-        act_map: 'Show on map', act_clear: 'Now clear', act_remove: 'Delete',
-        act_map_s: 'Map', act_confirm_s: 'Seen it', act_clear_s: 'Clear', act_more: 'More: share, report a problem', tap_more: 'Tap to read it all',
+        f_details: 'Details', f_details_ph: 'What should neighbours know? Add a date, time or landmark if useful.',
+        form_note: 'Don’t include phone numbers, home addresses or other people’s private information. Posts are removed after 7 days; events stay until a week after they happen.',
+        cancel: 'Cancel', send: 'Share post', sending: 'Sharing…',
+        tag_danger: 'Needs attention', tag_uncertain: 'Unconfirmed', tag_clear: 'Resolved', tag_later_clear: 'Resolved', tag_other: 'Update',
+        act_map: 'Show on map', act_clear: 'Mark resolved', act_remove: 'Delete', act_useful: 'Mark as useful', act_useful_s: 'Useful',
+        act_map_s: 'Map', act_confirm_s: 'I see it too', act_clear_s: 'Resolve', act_more: 'More: share, report a problem', tap_more: 'Tap to read it all',
         by: 'by {who}', anon: 'Community member', approx: 'approximate spot', verified: 'Posted while signed in', photo_alt: 'Photo from the report',
         age_now: 'just now', age_min: '{n} min ago', age_hr: '{n} hr ago', age_day: '{n} days ago',
-        empty: 'No reports in the last 24 hours. Seen a flood? Report it.',
-        older_show: 'Show {n} older reports', older_hide: 'Hide older reports',
+        empty: 'Nothing posted here yet. Be the first neighbour to share something useful.',
+        older_show: 'Show {n} older posts', older_hide: 'Hide older posts',
         load_error: 'Couldn’t load reports. Check your internet and <button type="button" class="link-btn" data-act="retry">try again</button>.',
         map_error: 'The map didn’t load. Reports are still listed below.',
         t_pick: 'Tap the map to pick the spot.', t_picked: 'Spot picked ✓',
-        t_posted: 'Report sent. Thank you!',
-        confirm_clear: 'Mark "{area}" as clear now? The flood pin is removed once 3 people mark it clear.', t_cleared: 'Thanks! Marked as clear.',
-        act_clear_n: 'Now clear ({n}/3)', act_clear_voted: '✅ You marked it ({n}/3)', t_clear_vote: 'Thanks! {n}/3 people have marked it clear. The flood pin goes once 3 do.',
+        t_posted: 'Post shared. Thank you!',
+        confirm_clear: 'Mark the update for "{area}" as resolved? It closes once 3 neighbours confirm.', t_cleared: 'Thanks! Update marked resolved.',
+        act_clear_n: 'Mark resolved ({n}/3)', act_clear_voted: '✅ You confirmed ({n}/3)', t_clear_vote: 'Thanks! {n}/3 neighbours confirmed. The update closes when 3 do.',
         confirm_remove: 'Delete the report "{area}"? This can’t be undone.', t_removed: 'Report deleted.',
         t_network: 'Internet problem. Please try again.', t_failed: 'That didn’t work. Please try again.',
         t_photo_wait: 'Getting the photo ready…', t_photo_bad: 'Can’t use this photo. Please try another one.',
@@ -649,8 +835,8 @@
         nt_denied: 'Notifications are blocked. Allow them for this site in your browser settings.',
         nt_ios: 'On iPhone, install the app first (Share → Add to Home Screen), then open it to turn on alerts.',
         nt_done: 'Alerts turned on ✓', nt_stopped: 'Alerts turned off.', nt_fail: 'Couldn’t turn on alerts. Please try again.',
-        footer_a: 'Built with ☕ and a bit of rain by',
-        footer_b: '🌧️',
+        footer_a: 'Made for neighbours around Puncak Alam by',
+        footer_b: '🏡',
         footer_sub: 'For the neighbours of Puncak Alam. Stay safe, look out for each other.',
         donate_btn: '☕ Buy the dev a coffee', donate_title: '☕ Buy the dev a coffee',
         donate_text: 'This app is free for everyone, with no ads. If it helps you, you can treat akmalhanif to a coffee ☕ No pressure at all!',
@@ -678,6 +864,17 @@
       'Sign in to remove reports.': 'err_sign_in',
       'You can only remove your own reports.': 'err_own',
       'Sign in to report a problem.': 'flag_signin',
+      'Sign in to contact a neighbour.': 'sign_in_to_message',
+      'Sign in to view private messages.': 'sign_in_to_message',
+      'Sign in to reply.': 'sign_in_to_message',
+      'Sign in to open your inbox.': 'sign_in_to_message',
+      'The poster needs to sign in before they can receive private replies.': 'contact_anon',
+      'Sign in to post events, lost items, help requests or free items.': 'sign_in_to_post',
+      'This post is already closed.': 'post_closed_error',
+      'Choose when the event starts.': 'event_start_required',
+      'The event start time has already passed.': 'event_start_past',
+      'Event dates can be added up to one year ahead.': 'event_too_far',
+      'The event end must be after it starts.': 'event_end_invalid',
     };
 
     function applyStaticText() {
@@ -786,11 +983,15 @@
   <script>
     const MAP_STYLE='https://tiles.openfreemap.org/styles/liberty';
     const HOUR=3600000;
-    const FADE_AFTER=2*HOUR;      // pins and cards fade once a report is this old
-    const HIDE_AFTER=24*HOUR;     // older reports are hidden unless "Show older" is on
+    const FADE_AFTER=2*HOUR;      // safety and service reports fade after two hours
+    const HIDE_AFTER=24*HOUR;     // those urgent reports move behind the older-posts button after a day
+    const COMMUNITY_FADE_AFTER=3*24*HOUR;
+    const COMMUNITY_HIDE_AFTER=7*24*HOUR;
     const REFRESH_EVERY=60000;
 
-    let reports=[], currentFilter='all', showOlder=false, loadError=false;
+    let reports=[], currentFilter='all', showOlder=false, loadError=false, activeThread=null, threads=[];
+    let currentArea='all';
+    const INCIDENT_TYPES=new Set(['flood','road','weather','utilities','safety']);
     let me={signedIn:false};
     let mapInstance=null, mapReady=false, reportMarkers=new Map(), draftMarker=null, selectedCoordinates=null;
     let pendingPhoto=null; // { thumb, full } JPEG data URLs, ready to upload
@@ -811,7 +1012,10 @@
     function toast(message,duration=3200){const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove('show'),duration)}
     window._showToast=toast;
 
+    const eventEnd=r=>r.type==='event'&&r.eventEndsAt?new Date(r.eventEndsAt).getTime():r.type==='event'&&r.eventStartsAt?new Date(r.eventStartsAt).getTime():null;
     const ageMs=r=>Date.now()-new Date(r.time).getTime();
+    const fadeAfter=r=>r.type==='event'&&eventEnd(r)?Math.max(COMMUNITY_FADE_AFTER,eventEnd(r)-new Date(r.time).getTime()):INCIDENT_TYPES.has(r.type)?FADE_AFTER:COMMUNITY_FADE_AFTER;
+    const hideAfter=r=>r.type==='event'&&eventEnd(r)?Math.max(COMMUNITY_HIDE_AFTER,eventEnd(r)-new Date(r.time).getTime()+COMMUNITY_HIDE_AFTER):INCIDENT_TYPES.has(r.type)?HIDE_AFTER:COMMUNITY_HIDE_AFTER;
     function ageLabel(iso){const mins=Math.max(0,Math.floor((Date.now()-new Date(iso).getTime())/60000));if(mins<1)return t('age_now');if(mins<60)return t('age_min',{n:mins});const h=Math.floor(mins/60);if(h<24)return t('age_hr',{n:h});return t('age_day',{n:Math.floor(h/24)});}
     const fmtTime=iso=>new Date(iso).toLocaleString(lang==='ms'?'ms-MY':'en-MY',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
     // The server's default poster name is English; show it in the reader's language.
@@ -843,6 +1047,35 @@
         loadError=true;
       }
       renderReports();
+      renderAreaFilter();
+    }
+
+    function renderAreaFilter(){
+      const select=document.getElementById('areaFilter');if(!select)return;
+      const previous=currentArea;
+      const areas=[...new Set(reports.map(r=>r.area).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+      select.innerHTML=`<option value="all">${esc(t('area_all'))}</option>`+areas.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join('');
+      currentArea=areas.includes(previous)?previous:'all';select.value=currentArea;
+    }
+
+    async function loadInbox(){
+      if(!me.signedIn)return;
+      try{const res=await fetch('/api/threads',{headers:await authHeaders()});if(!res.ok)throw new Error();threads=await res.json()}catch{threads=[]}
+      renderInbox();
+    }
+    function renderInbox(){
+      const badge=document.getElementById('inboxCount'),btn=document.getElementById('inboxOpenBtn');
+      const unread=threads.reduce((n,x)=>n+(Number(x.unreadCount)||0),0);badge.textContent=unread||'';badge.hidden=!unread;btn.hidden=!me.signedIn;
+      const list=document.getElementById('inboxThreads');if(!list)return;
+      list.innerHTML=threads.length?threads.map(th=>`<button class="thread-item${activeThread===th.id?' active':''}" type="button" data-thread="${th.id}"><b>${esc(th.otherName||t('anon'))}</b><span>${esc(th.reportArea||'')}${th.lastMessage?` · ${esc(th.lastMessage)}`:''}</span>${th.unreadCount?`<i>${th.unreadCount}</i>`:''}</button>`).join(''):`<p class="inbox-empty">${esc(t('inbox_empty'))}</p>`;
+    }
+    async function openThread(id){
+      activeThread=id;renderInbox();const thread=threads.find(x=>x.id===id);if(!thread)return;
+      document.getElementById('inboxMessages').innerHTML=`<p class="inbox-empty">${esc(t('inbox_select'))}</p>`;
+      try{const res=await fetch(`/api/threads/${id}/messages`,{headers:await authHeaders()});if(!res.ok)throw new Error();const msgs=await res.json();document.getElementById('inboxMessages').innerHTML=`<h3>${esc(t('inbox_new'))} ${esc(thread.reportArea||'')}</h3>`+msgs.map(m=>`<article class="message${m.senderUserId===me.userId?' mine':''}"><p>${esc(m.body)}</p><small>${esc(m.senderName||'')} · ${esc(fmtTime(m.createdAt))}</small></article>`).join('');document.getElementById('messageForm').hidden=false;document.getElementById('inboxMessages').scrollTop=document.getElementById('inboxMessages').scrollHeight;await loadInbox()}catch{toast(t('t_failed'))}
+    }
+    async function sendMessage(threadId,body){
+      const res=await fetch(`/api/threads/${threadId}/messages`,{method:'POST',headers:await authHeaders(true),body:JSON.stringify({body})});if(!res.ok){toast(await errorMessage(res));return false}await openThread(threadId);return true;
     }
 
     window._onAuthChange=async signedIn=>{
@@ -851,7 +1084,7 @@
         try{const res=await fetch('/api/me',{headers:await authHeaders()});if(res.ok)me=await res.json()}catch{}
       }
       document.getElementById('adminLink').hidden=!me.isAdmin;
-      renderReports();
+      renderReports();renderInbox();if(me.signedIn)loadInbox();
     };
 
     const canRemove=r=>me.signedIn&&(me.isAdmin||(r.userId!=null&&r.userId===me.userId));
@@ -863,12 +1096,15 @@
     }
 
     function visibleReports(){
+      const q=document.getElementById('boardSearch')?.value.trim().toLowerCase()||'';
       return reports
         .filter(r=>currentFilter==='all'||r.type===currentFilter)
-        .filter(r=>showOlder||ageMs(r)<=HIDE_AFTER)
+        .filter(r=>currentArea==='all'||r.area===currentArea)
+        .filter(r=>!q||[r.area,r.details,r.who].some(v=>String(v||'').toLowerCase().includes(q)))
+        .filter(r=>showOlder||ageMs(r)<=hideAfter(r))
         .sort((a,b)=>new Date(b.time)-new Date(a.time));
     }
-    const hiddenOlderCount=()=>reports.filter(r=>(currentFilter==='all'||r.type===currentFilter)&&ageMs(r)>HIDE_AFTER).length;
+    const hiddenOlderCount=()=>reports.filter(r=>(currentFilter==='all'||r.type===currentFilter)&&(currentArea==='all'||r.area===currentArea)&&ageMs(r)>hideAfter(r)).length;
 
     // ----- flood-prone hotspots -----
 
@@ -885,7 +1121,7 @@
     }
     const HS_KEY='pa-show-hotspots';
     let hsPopup=null, hsPopupSpot=null;
-    function readPref(){try{return localStorage.getItem(HS_KEY)!=='0'}catch{return true}}
+    function readPref(){try{return localStorage.getItem(HS_KEY)==='1'}catch{return false}}
     function writePref(v){try{localStorage.setItem(HS_KEY,v?'1':'0')}catch{}}
 
     function hotspotPopupHtml(h){
@@ -946,12 +1182,13 @@
     function renderMapMarkers(list){
       if(!mapInstance)return;
       reportMarkers.forEach(m=>m.remove());reportMarkers.clear();
-      list.filter(r=>!supersededBy(r)).forEach(r=>{
+      list.filter(r=>!supersededBy(r)&&(r.lat!=null&&r.lng!=null||INCIDENT_TYPES.has(r.type))).forEach(r=>{
         const [lat,lng]=reportCoords(r);
         const img=r.hasPhoto?`<a href="${photoUrl(r.id,true)}" target="_blank" rel="noopener"><img class="popup-photo" src="${photoUrl(r.id)}" alt="${esc(t('photo_alt'))}" loading="lazy"></a>`:'';
         const lvl=r.waterLevel?`<br/><span class="level-chip">${LEVEL_ICON[r.waterLevel]||''} ${esc(t('lvl_long_'+r.waterLevel))}</span>`:'';
         const popup=`${img}<b>${esc(r.area)}</b>${lvl}<br/>${esc(fmtTime(r.time))} · ${esc(ageLabel(r.time))}<br/>${esc(r.details)}<br/><small>${esc(t('by',{who:whoName(r)}))}${r.lat==null?' · '+esc(t('approx')):''}</small>`;
-        const m=new maplibregl.Marker({element:pinElement(r.status,ageMs(r)>FADE_AFTER),anchor:'bottom'})
+        const markerStatus=INCIDENT_TYPES.has(r.type)?r.status:'uncertain';
+        const m=new maplibregl.Marker({element:pinElement(markerStatus,ageMs(r)>fadeAfter(r)),anchor:'bottom'})
           .setLngLat([lng,lat])
           .setPopup(new maplibregl.Popup({offset:34,closeButton:false}).setHTML(popup))
           .addTo(mapInstance);
@@ -1010,32 +1247,37 @@
       const feed=document.getElementById('feed');
       const list=visibleReports();
       const older=hiddenOlderCount();
-      const tagKey={danger:'tag_danger',clear:'tag_clear',uncertain:'tag_uncertain'};
-
       let html='';
       if(loadError)html+=`<div class="feed-error" role="alert">${t('load_error')}</div>`; // trusted string from STR
       html+=list.map(r=>{
         const id=esc(r.id);
         const later=supersededBy(r);
-        const faded=ageMs(r)>FADE_AFTER||!!later;
+        const faded=ageMs(r)>fadeAfter(r)||!!later;
+        const isIncident=INCIDENT_TYPES.has(r.type);
         const open=r.status!=='clear'&&!later;
-        const tag=later?`<span class="report-tag clear">${esc(t('tag_later_clear'))}</span>`:`<span class="report-tag ${esc(r.status)}">${esc(t(tagKey[r.status]||'tag_other'))}</span>`;
+        const statusLabel=t(({danger:'tag_danger',clear:'tag_clear',uncertain:'tag_uncertain'})[r.status]||'tag_other');
+        const tag=later||r.status==='clear'?`<span class="report-tag clear">${esc(t(r.status==='clear'&&!isIncident?'tag_closed':'tag_later_clear'))}</span>`:isIncident?`<span class="report-tag category">${esc(t('type_'+r.type))}</span><span class="report-tag ${esc(r.status)}">${esc(statusLabel)}</span>`:`<span class="report-tag uncertain">${esc(t('type_'+r.type)||t('tag_other'))}</span>`;
+        const dotStatus=isIncident?r.status:'uncertain';
 
         // One row of the main actions; the rest live behind "⋯".
-        const actions=[`<button class="act" type="button" data-act="focus" data-id="${id}" aria-label="${esc(t('act_map'))}" title="${esc(t('act_map'))}">📍<span class="lbl"> ${esc(t('act_map_s'))}</span></button>`];
+        const actions=[];
+        if((r.lat!=null&&r.lng!=null)||isIncident)actions.push(`<button class="act" type="button" data-act="focus" data-id="${id}" aria-label="${esc(t('act_map'))}" title="${esc(t('act_map'))}">📍<span class="lbl"> ${esc(t('act_map_s'))}</span></button>`);
         if(open){
           const done=confirmedIds.has(r.id), n=r.confirmCount||0;
-          actions.push(`<button class="act${done?' done':''}${n?' has-n':''}" type="button" data-act="confirm" data-id="${id}" aria-label="${esc(t(done?'act_confirmed':'act_confirm'))}"${done?' disabled':''}>👍<span class="lbl"> ${esc(t('act_confirm_s'))}</span>${n?` <b>${n}</b>`:''}</button>`);
+          actions.push(`<button class="act${done?' done':''}${n?' has-n':''}" type="button" data-act="confirm" data-id="${id}" aria-label="${esc(t(done?'act_confirmed':isIncident?'act_confirm':'act_useful'))}"${done?' disabled':''}>👍<span class="lbl"> ${esc(t(isIncident?'act_confirm_s':'act_useful_s'))}</span>${n?` <b>${n}</b>`:''}</button>`);
         }
-        if(open&&r.type!=='weather'){
+        if(open&&isIncident){
           const n=r.clearVotes||0, voted=clearVotedIds.has(r.id);
           const label=voted?t('act_clear_voted',{n}):n>0?t('act_clear_n',{n}):t('act_clear');
           actions.push(`<button class="act good${voted?' done':''}${n?' has-n':''}" type="button" data-act="clear" data-id="${id}" aria-label="${esc(label)}"${voted?' disabled':''}>✅<span class="lbl"> ${esc(t('act_clear_s'))}</span>${n?` <b>${n}/3</b>`:''}</button>`);
         }
+        if(open&&['event','help','lost_found','give_away'].includes(r.type)&&r.userId&&r.userId!==me.userId)actions.push(`<button class="act" type="button" data-act="message" data-id="${id}">✉️<span class="lbl"> ${esc(t('act_contact_s'))}</span></button>`);
+        if(open&&canRemove(r)&&!isIncident&&r.type!=='community')actions.push(`<button class="act good" type="button" data-act="close" data-id="${id}">✓<span class="lbl"> ${esc(t('act_close_post'))}</span></button>`);
         actions.push(`<button class="act more" type="button" data-act="more" data-id="${id}" aria-expanded="false" aria-label="${esc(t('act_more'))}">⋯</button>`);
         const flagged=flaggedIds.has(r.id);
         const menu=`<div class="act-menu" hidden>`
           +`<button class="act wa" type="button" data-act="share" data-id="${id}">💬 ${esc(t('act_share'))}</button>`
+          +(r.type==='event'&&r.eventStartsAt?`<button class="act" type="button" data-act="calendar" data-id="${id}">📅 ${esc(t('act_calendar'))}</button>`:'')
           +`<button class="act flag${flagged?' done':''}" type="button" data-act="flag" data-id="${id}"${flagged?' disabled':''}>${esc(t(flagged?'act_flagged':'act_flag'))}</button>`
           +(canRemove(r)?`<button class="act danger" type="button" data-act="remove" data-id="${id}">🗑️ ${esc(t('act_remove'))}</button>`:'')
           +`</div>`;
@@ -1043,9 +1285,9 @@
         const photo=r.hasPhoto?`<a class="report-photo" href="${photoUrl(r.id,true)}" target="_blank" rel="noopener"><img src="${photoUrl(r.id)}" alt="${esc(t('photo_alt'))}" loading="lazy"></a>`:'';
         const verified=r.userId!=null?` <span class="verified" title="${esc(t('verified'))}">✓</span>`:'';
         const level=r.waterLevel?`<span class="level-chip">${LEVEL_ICON[r.waterLevel]||''} ${esc(t('lvl_long_'+r.waterLevel))}</span>`:'';
-        return `<article class="report${faded?' faded':''}" id="report-${id}"><span class="report-dot ${esc(r.status)}"></span><div class="report-body">`
+        return `<article class="report${faded?' faded':''}" id="report-${id}"><span class="report-dot ${esc(dotStatus)}"></span><div class="report-body">`
           +`<div class="report-head"><div class="report-title">${esc(r.area)}</div>${tag}</div>`
-          +`<div class="report-meta">${esc(fmtTime(r.time))} · ${esc(ageLabel(r.time))} · ${esc(t('by',{who:whoName(r)}))}${verified}</div>`
+          +`<div class="report-meta">${r.type==='event'&&r.eventStartsAt?`📅 ${esc(fmtTime(r.eventStartsAt))} · `:''}${esc(fmtTime(r.time))} · ${esc(ageLabel(r.time))} · ${esc(t('by',{who:whoName(r)}))}${verified}</div>`
           +`<div class="report-main"><div class="report-text">${level}<p class="report-details" data-act="expand" title="${esc(t('tap_more'))}">${esc(r.details)}</p></div>${photo}</div>`
           +`<div class="report-actions">${actions.join('')}</div>${menu}</div></article>`;
       }).join('');
@@ -1053,6 +1295,7 @@
       if(older)html+=`<button type="button" class="older-toggle" data-act="older">${esc(showOlder?t('older_hide'):t('older_show',{n:older}))}</button>`;
       feed.innerHTML=html;
       renderMapMarkers(list);
+      renderInbox();
     }
 
     async function markClear(id){
@@ -1104,11 +1347,12 @@
     function shareReport(id){
       const r=reports.find(x=>x.id===id);if(!r)return;
       const later=supersededBy(r);
-      const tagKey={danger:'tag_danger',clear:'tag_clear',uncertain:'tag_uncertain'};
-      const tag=later?t('tag_later_clear'):t(tagKey[r.status]||'tag_other');
+      const isIncident=INCIDENT_TYPES.has(r.type);
+      const statusLabel=t(({danger:'tag_danger',clear:'tag_clear',uncertain:'tag_uncertain'})[r.status]||'tag_other');
+      const tag=later?t('tag_later_clear'):isIncident?`${t('type_'+r.type)} · ${statusLabel}`:t('type_'+r.type);
       const level=r.waterLevel?` · ${t('lvl_long_'+r.waterLevel)}`:'';
       const link=`${location.origin}/?r=${r.id}`;
-      const text=`⚠️ ${tag}: ${r.area}${level}\n${fmtTime(r.time)} (${ageLabel(r.time)})\n${r.details}\n\n${t('share_view')} ${link}`;
+      const text=`${isIncident?'⚠️':'📍'} ${tag}: ${r.area}${level}\n${r.type==='event'&&r.eventStartsAt?`${t('event_start')}: ${fmtTime(r.eventStartsAt)}\n`:''}${fmtTime(r.time)} (${ageLabel(r.time)})\n${r.details}\n\n${t('share_view')} ${link}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`,'_blank','noopener');
     }
 
@@ -1133,8 +1377,31 @@
       }
       if(b.dataset.act==='expand'){b.classList.toggle('open');return}
       const id=Number(b.dataset.id);
-      ({focus:()=>focusReport(id),clear:()=>markClear(id),remove:()=>removeReport(id),confirm:()=>confirmReport(id),share:()=>shareReport(id),flag:()=>flagReport(id),retry:fetchReports,older:()=>{showOlder=!showOlder;renderReports()}})[b.dataset.act]?.();
+      ({focus:()=>focusReport(id),clear:()=>markClear(id),remove:()=>removeReport(id),confirm:()=>confirmReport(id),share:()=>shareReport(id),flag:()=>flagReport(id),retry:fetchReports,older:()=>{showOlder=!showOlder;renderReports()},message:()=>contactPoster(id),close:()=>closePost(id),calendar:()=>saveEvent(id)})[b.dataset.act]?.();
     });
+
+    async function contactPoster(id){
+      const r=reports.find(x=>x.id===id);if(!r)return;
+      if(!me.signedIn){toast(t('sign_in_to_message'),6500);window._signIn?.();return}
+      if(!r.userId){toast(t('contact_anon'),5500);return}
+      const body=prompt(`${t('inbox_new')} ${r.area}:`);if(!body?.trim())return;
+      try{const res=await fetch(`/api/reports/${id}/messages`,{method:'POST',headers:await authHeaders(true),body:JSON.stringify({body})});if(!res.ok){toast(await errorMessage(res));return}const data=await res.json();await loadInbox();activeThread=data.threadId;openDialog('inboxDialog');await openThread(data.threadId);toast(t('t_message_sent'))}catch{toast(t('t_network'))}
+    }
+    async function closePost(id){
+      try{const res=await fetch(`/api/reports/${id}/close`,{method:'POST',headers:await authHeaders(true)});if(!res.ok){toast(await errorMessage(res));return}const updated=await res.json();const r=reports.find(x=>x.id===id);if(r)r.status=updated.status;renderReports();toast(t('t_post_closed'))}catch{toast(t('t_network'))}
+    }
+    function saveEvent(id){
+      const r=reports.find(x=>x.id===id);if(!r?.eventStartsAt)return;
+      const start=new Date(r.eventStartsAt),end=r.eventEndsAt?new Date(r.eventEndsAt):new Date(start.getTime()+3600000);
+      const stamp=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
+      const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Jiran Puncak Alam//Community//EN\r\nBEGIN:VEVENT\r\nUID:${r.id}@jiranpuncakalam\r\nDTSTAMP:${stamp(new Date())}\r\nDTSTART:${stamp(start)}\r\nDTEND:${stamp(end)}\r\nSUMMARY:${(r.area+' - '+r.details).replace(/[\\,;]/g,'\\$&').replace(/\n/g,'\\n')}\r\nLOCATION:${r.area.replace(/[\\,;]/g,'\\$&')}\r\nEND:VEVENT\r\nEND:VCALENDAR`;
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download=`jiran-pa-event-${r.id}.ics`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    }
+    document.getElementById('inboxOpenBtn').onclick=async()=>{await loadInbox();openDialog('inboxDialog')};
+    document.getElementById('inboxThreads').addEventListener('click',e=>{const b=e.target.closest('[data-thread]');if(b)openThread(Number(b.dataset.thread))});
+    document.getElementById('messageForm').onsubmit=async e=>{e.preventDefault();if(!activeThread)return;const input=document.getElementById('messageDraft');if(await sendMessage(activeThread,input.value.trim()))input.value=''};
+    document.getElementById('boardSearch').addEventListener('input',renderReports);
+    document.getElementById('areaFilter').addEventListener('change',e=>{currentArea=e.target.value;renderReports()});
 
     // ----- photo: shrink on the phone before upload (also drops location data) -----
 
@@ -1214,17 +1481,21 @@
 
     document.getElementById('reportForm').onsubmit=async e=>{
       e.preventDefault();
+      const type=document.getElementById('rType').value;
+      if(['event','help','lost_found','give_away'].includes(type)&&!me.signedIn){toast(t('sign_in_to_post'),7000);window._signIn?.();return}
       const submit=e.target.querySelector('[type=submit]');
       const nameInput=document.getElementById('rName');
       const payload={
-        type:document.getElementById('rType').value,
+        type,
         status:document.getElementById('rStatus').value,
         area:document.getElementById('rArea').value.trim(),
         details:document.getElementById('rDetails').value.trim(),
         who:nameInput.value.trim(),
         lat:selectedCoordinates?selectedCoordinates[0]:null,
         lng:selectedCoordinates?selectedCoordinates[1]:null,
-        waterLevel:document.getElementById('rType').value==='flood'?(document.querySelector('input[name=rLevel]:checked')?.value||null):null,
+        waterLevel:type==='flood'?(document.querySelector('input[name=rLevel]:checked')?.value||null):null,
+        eventStartsAt:type==='event'&&document.getElementById('eventStartsAt').value?new Date(document.getElementById('eventStartsAt').value).toISOString():null,
+        eventEndsAt:type==='event'&&document.getElementById('eventEndsAt').value?new Date(document.getElementById('eventEndsAt').value).toISOString():null,
         photo:pendingPhoto
       };
       submit.disabled=true;submit.textContent=t('sending');
@@ -1238,10 +1509,11 @@
         e.target.reset();
         nameInput.value=keepName;
         clearPhoto();
-        updateLevelField();
+        updateTypeFields();
         renderPinStatus();
         closeDialog();
         renderReports();
+        renderAreaFilter();
         toast(t('t_posted'));
         document.getElementById('feed').scrollIntoView({behavior:'smooth',block:'start'});
       }catch(err){
@@ -1263,7 +1535,7 @@
     // ----- language switch -----
     document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
     window._onLangChange=()=>{
-      renderHotspotList();renderReports();renderPinStatus();renderNotifyButton();renderNotifySpot();
+      renderHotspotList();renderReports();renderAreaFilter();renderPinStatus();renderNotifyButton();renderNotifySpot();updateTypeFields();
       if(document.getElementById('radarToggle').checked)showRadar();
       if(hsPopup?.isOpen()&&hsPopupSpot)hsPopup.setHTML(hotspotPopupHtml(hsPopupSpot));
       window._renderAuth?.();
@@ -1271,16 +1543,25 @@
     };
 
 
-    // ----- water level only applies to flood reports -----
-    function updateLevelField(){
-      const flood=document.getElementById('rType').value==='flood';
+    // Incident status is only needed for reports that can become resolved; neighbour posts use their category badge.
+    function updateTypeFields(){
+      const type=document.getElementById('rType').value;
+      const incident=INCIDENT_TYPES.has(type), flood=type==='flood';
+      document.getElementById('statusField').hidden=!incident;
+      const status=document.getElementById('rStatus');
+      [...status.options].forEach(option=>{option.textContent=t(flood?`status_flood_${option.value}`:`status_${option.value}_opt`)});
+      if(!incident)status.value='uncertain';
       document.getElementById('levelField').hidden=!flood;
+      const event=type==='event', eventFields=document.getElementById('eventFields');
+      eventFields.hidden=!event;document.getElementById('eventStartsAt').required=event;
+      if(event&&!document.getElementById('eventStartsAt').value){const d=new Date(Date.now()+3600000);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());document.getElementById('eventStartsAt').min=d.toISOString().slice(0,16)}
+      if(!event)document.getElementById('eventStartsAt').required=false;
       if(!flood)document.querySelectorAll('input[name=rLevel]').forEach(i=>{i.checked=false});
     }
-    document.getElementById('rType').addEventListener('change',updateLevelField);
+    document.getElementById('rType').addEventListener('change',updateTypeFields);
     // tapping the chosen level again clears it
     document.querySelectorAll('input[name=rLevel]').forEach(i=>i.addEventListener('click',()=>{if(i.dataset.was==='1'){i.checked=false;i.dataset.was='0'}else{document.querySelectorAll('input[name=rLevel]').forEach(x=>x.dataset.was='0');i.dataset.was='1'}}));
-    updateLevelField();
+    updateTypeFields();
 
     // ----- "use my location" -----
     function getPosition(){
@@ -1429,7 +1710,7 @@
       if(!deepLinkId)return;
       const r=reports.find(x=>x.id===deepLinkId);if(!r)return;
       deepLinkId=null;
-      if(ageMs(r)>HIDE_AFTER){showOlder=true;renderReports()}
+      if(ageMs(r)>hideAfter(r)){showOlder=true;renderReports()}
       if(currentFilter!=='all'&&r.type!==currentFilter){currentFilter='all';document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));renderReports()}
       setTimeout(()=>focusReport(r.id),300);
     }

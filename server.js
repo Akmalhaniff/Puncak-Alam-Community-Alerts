@@ -3,8 +3,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createHash, timingSafeEqual } from 'crypto';
 import { db, ensureSchema } from './src/db/index.ts';
-import { hotspots, pushSubscriptions, reportClearVotes, reportConfirmations, reportFlags, reportPhotos, reports, users } from './src/db/schema.ts';
-import { asc, desc, eq, getTableColumns, inArray, lt, sql } from 'drizzle-orm';
+import { communityMessages, communityThreads, hotspots, pushSubscriptions, reportClearVotes, reportConfirmations, reportFlags, reportPhotos, reports, users } from './src/db/schema.ts';
+import { and, asc, desc, eq, getTableColumns, inArray, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { adminAuth } from './src/lib/firebase-admin.ts';
 import * as webpush from 'web-push';
 import fs from 'fs';
@@ -209,9 +209,9 @@ const PUSH_TEXT = {
   en: { title: '⚠️ Flood reported near you', level: { ankle: 'ankle deep', knee: 'knee deep', waist: 'waist deep', car: 'cars submerged' } },
 };
 
-// Sends a notification about a new flood report to everyone watching an area that includes it.
+// Sends only flood reports to residents who opted into nearby flood alerts.
 async function notifyNearby(report) {
-  if (!PUSH_ENABLED || report.status !== 'danger' || report.lat == null || report.lng == null) return;
+  if (!PUSH_ENABLED || report.type !== 'flood' || report.status !== 'danger' || report.lat == null || report.lng == null) return;
   try {
     const subs = await db.select().from(pushSubscriptions);
     const targets = subs.filter(s => distanceKm(s.lat, s.lng, report.lat, report.lng) <= s.radiusKm);
@@ -299,7 +299,7 @@ const RETENTION_DAYS = 7;
 async function deleteExpiredReports() {
   try {
     const cutoff = new Date(Date.now() - RETENTION_DAYS * 86400000);
-    const removed = await db.delete(reports).where(lt(reports.time, cutoff)).returning({ id: reports.id });
+    const removed = await db.delete(reports).where(sql`${reports.time} < ${cutoff} AND (${reports.type} <> 'event' OR COALESCE(${reports.eventEndsAt}, ${reports.eventStartsAt}) < ${cutoff})`).returning({ id: reports.id });
     if (removed.length) {
       invalidateReportsCache();
       console.log(`Auto-clear: deleted ${removed.length} report(s) older than ${RETENTION_DAYS} days.`);
@@ -388,6 +388,94 @@ app.get('/api/hotspots', async (_req, res) => {
   }
 });
 
+app.get('/api/threads', async (req, res) => {
+  const signedIn = await getSignedInUser(req);
+  if (!signedIn) return res.status(401).json({ error: 'Sign in to open your inbox.' });
+  const userId = signedIn.dbUser.id;
+  try {
+    const rows = await db.select({
+      id: communityThreads.id, reportId: communityThreads.reportId,
+      reportType: reports.type, reportArea: reports.area,
+      updatedAt: communityThreads.updatedAt,
+      unreadCount: sql`(select count(*)::int from community_messages m where m.thread_id = ${communityThreads.id} and m.sender_user_id <> ${userId} and m.read_at is null)`.mapWith(Number),
+      lastMessage: sql`(select body from community_messages m where m.thread_id = ${communityThreads.id} order by created_at desc limit 1)`,
+      otherName: sql`case when ${communityThreads.ownerUserId} = ${userId} then (select display_name from users where id = ${communityThreads.memberUserId}) else (select display_name from users where id = ${communityThreads.ownerUserId}) end`,
+    }).from(communityThreads).innerJoin(reports, eq(communityThreads.reportId, reports.id))
+      .where(or(eq(communityThreads.ownerUserId, userId), eq(communityThreads.memberUserId, userId)))
+      .orderBy(desc(communityThreads.updatedAt)).limit(100);
+    res.set('Cache-Control', 'no-store');
+    res.json(rows);
+  } catch (err) {
+    console.error('Failed to load inbox:', err);
+    res.status(500).json({ error: 'Failed to load inbox' });
+  }
+});
+
+app.get('/api/threads/:id/messages', async (req, res) => {
+  const signedIn = await getSignedInUser(req);
+  if (!signedIn) return res.status(401).json({ error: 'Sign in to view private messages.' });
+  const id = Number(req.params.id), userId = signedIn.dbUser.id;
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid conversation.' });
+  try {
+    const [thread] = await db.select().from(communityThreads).where(eq(communityThreads.id, id)).limit(1);
+    if (!thread || (thread.ownerUserId !== userId && thread.memberUserId !== userId)) return res.status(404).json({ error: 'Conversation not found.' });
+    await db.update(communityMessages).set({ readAt: new Date() }).where(and(eq(communityMessages.threadId, id), ne(communityMessages.senderUserId, userId), isNull(communityMessages.readAt)));
+    const rows = await db.select({ id: communityMessages.id, body: communityMessages.body, createdAt: communityMessages.createdAt, senderUserId: communityMessages.senderUserId, senderName: users.displayName })
+      .from(communityMessages).innerJoin(users, eq(communityMessages.senderUserId, users.id))
+      .where(eq(communityMessages.threadId, id)).orderBy(asc(communityMessages.createdAt)).limit(200);
+    res.set('Cache-Control', 'no-store');
+    res.json(rows);
+  } catch (err) {
+    console.error('Failed to load conversation:', err);
+    res.status(500).json({ error: 'Failed to load conversation' });
+  }
+});
+
+app.post('/api/reports/:id/messages', rateLimitConfirms, async (req, res) => {
+  const signedIn = await getSignedInUser(req);
+  if (!signedIn) return res.status(401).json({ error: 'Sign in to contact a neighbour.' });
+  const reportId = Number(req.params.id), body = cleanText(req.body?.body, 1000);
+  if (!Number.isInteger(reportId)) return res.status(400).json({ error: 'Invalid post.' });
+  if (!body) return res.status(400).json({ error: 'Write a short message first.' });
+  try {
+    const [post] = await db.select({ id: reports.id, userId: reports.userId, status: reports.status })
+      .from(reports).where(and(eq(reports.id, reportId), sql`not ${isHidden}`)).limit(1);
+    if (!post) return res.status(404).json({ error: 'Post not found.' });
+    if (!post.userId) return res.status(409).json({ error: 'The poster needs to sign in before they can receive private replies.' });
+    if (post.userId === signedIn.dbUser.id) return res.status(400).json({ error: 'This is your own post.' });
+    if (post.status === 'clear') return res.status(409).json({ error: 'This post is already closed.' });
+    let [thread] = await db.insert(communityThreads).values({ reportId, ownerUserId: post.userId, memberUserId: signedIn.dbUser.id, updatedAt: new Date() })
+      .onConflictDoNothing().returning();
+    if (!thread) [thread] = await db.select().from(communityThreads).where(and(eq(communityThreads.reportId, reportId), eq(communityThreads.ownerUserId, post.userId), eq(communityThreads.memberUserId, signedIn.dbUser.id))).limit(1);
+    const [message] = await db.insert(communityMessages).values({ threadId: thread.id, senderUserId: signedIn.dbUser.id, body }).returning();
+    await db.update(communityThreads).set({ updatedAt: new Date() }).where(eq(communityThreads.id, thread.id));
+    res.status(201).json({ threadId: thread.id, message: { ...message, senderName: signedIn.dbUser.displayName } });
+  } catch (err) {
+    console.error('Failed to send private message:', err);
+    res.status(500).json({ error: 'Failed to send message' });
+  }
+});
+
+app.post('/api/threads/:id/messages', rateLimitConfirms, async (req, res) => {
+  const signedIn = await getSignedInUser(req);
+  if (!signedIn) return res.status(401).json({ error: 'Sign in to reply.' });
+  const id = Number(req.params.id), body = cleanText(req.body?.body, 1000), userId = signedIn.dbUser.id;
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid conversation.' });
+  if (!body) return res.status(400).json({ error: 'Write a short message first.' });
+  try {
+    const [thread] = await db.select({ thread: communityThreads, status: reports.status }).from(communityThreads)
+      .innerJoin(reports, eq(communityThreads.reportId, reports.id)).where(eq(communityThreads.id, id)).limit(1);
+    if (!thread || (thread.thread.ownerUserId !== userId && thread.thread.memberUserId !== userId)) return res.status(404).json({ error: 'Conversation not found.' });
+    if (thread.status === 'clear') return res.status(409).json({ error: 'This post is already closed.' });
+    const [message] = await db.insert(communityMessages).values({ threadId: id, senderUserId: userId, body }).returning();
+    await db.update(communityThreads).set({ updatedAt: new Date() }).where(eq(communityThreads.id, id));
+    res.status(201).json({ ...message, senderName: signedIn.dbUser.displayName });
+  } catch (err) {
+    console.error('Failed to send private reply:', err);
+    res.status(500).json({ error: 'Failed to send reply' });
+  }
+});
+
 // "I see it too": one vote per person per report.
 app.post('/api/reports/:id/confirm', rateLimitConfirms, async (req, res) => {
   const id = Number(req.params.id);
@@ -464,10 +552,11 @@ app.get('/api/me', async (req, res) => {
 app.post('/api/reports', rateLimitWrites, async (req, res) => {
   const { value, error } = validateReport(req.body);
   if (error) return res.status(400).json({ error });
+  const signedIn = await getSignedInUser(req);
+  if (['event', 'help', 'lost_found', 'give_away'].includes(value.type) && !signedIn) return res.status(401).json({ error: 'Sign in to post events, lost items, help requests or free items.' });
   const photo = parsePhoto(req.body?.photo);
   if (photo.error) return res.status(400).json({ error: photo.error });
   try {
-    const signedIn = await getSignedInUser(req);
     const created = await db.transaction(async tx => {
       const [row] = await tx.insert(reports).values({
         ...value,
@@ -491,10 +580,8 @@ app.post('/api/reports', rateLimitWrites, async (req, res) => {
   }
 });
 
-// "Now clear": posts a follow-up 'clear' report at the same spot as an earlier one.
-// "Dah surut": a vote that the spot is clear now. The flood pin only goes after CLEAR_VOTES_NEEDED different people
-// vote (so one person can't remove a real flood warning as a prank) — or straight away when the vote comes from the
-// person who posted the report, or from the admin.
+// Resolving an incident posts a follow-up 'clear' item at the same spot as the original.
+// Three different neighbours must confirm a resolution, unless the author or admin closes it directly.
 const CLEAR_VOTES_NEEDED = 3;
 app.post('/api/reports/:id/clear', rateLimitWrites, async (req, res) => {
   const id = Number(req.params.id);
@@ -518,7 +605,7 @@ app.post('/api/reports/:id/clear', rateLimitWrites, async (req, res) => {
       type: original.type,
       status: 'clear',
       area: original.area,
-      details: note || 'Now clear — a resident reported this spot passable.',
+      details: note || 'Resolved — a resident confirmed this issue is no longer active.',
       lat: original.lat,
       lng: original.lng,
       approximate: original.approximate,
@@ -553,6 +640,24 @@ app.delete('/api/reports/:id', async (req, res) => {
   } catch (err) {
     console.error('Failed to remove report:', err);
     res.status(500).json({ error: 'Failed to remove report' });
+  }
+});
+
+app.post('/api/reports/:id/close', async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Invalid post.' });
+  const signedIn = await getSignedInUser(req);
+  if (!signedIn) return res.status(401).json({ error: 'Sign in to update your post.' });
+  try {
+    const [post] = await db.select({ id: reports.id, userId: reports.userId, status: reports.status }).from(reports).where(eq(reports.id, id)).limit(1);
+    if (!post) return res.status(404).json({ error: 'Post not found.' });
+    if (post.userId !== signedIn.dbUser.id && !isAdmin(signedIn)) return res.status(403).json({ error: 'You can only update your own posts.' });
+    if (post.status === 'clear') return res.status(409).json({ error: 'This post is already closed.' });
+    const [updated] = await db.update(reports).set({ status: 'clear' }).where(eq(reports.id, id)).returning();
+    res.json(updated);
+  } catch (err) {
+    console.error('Failed to close community post:', err);
+    res.status(500).json({ error: 'Failed to update post' });
   }
 });
 
@@ -593,6 +698,7 @@ app.get('/api/admin/reports', async (_req, res) => {
       id: reports.id, type: reports.type, status: reports.status, area: reports.area,
       details: reports.details, who: reports.who, lat: reports.lat, lng: reports.lng,
       approximate: reports.approximate, time: reports.time, userId: reports.userId,
+      eventStartsAt: reports.eventStartsAt, eventEndsAt: reports.eventEndsAt,
       authorEmail: users.email,
       hasPhoto: sql`exists (select 1 from report_photos p where p.report_id = ${reports.id})`.mapWith(Boolean),
       waterLevel: reports.waterLevel,
@@ -619,6 +725,17 @@ app.patch('/api/admin/reports/:id', async (req, res) => {
     if (!STATUSES.has(req.body.status)) return res.status(400).json({ error: 'Invalid status.' });
     changes.status = req.body.status;
   }
+  if (req.body?.eventStartsAt !== undefined || req.body?.eventEndsAt !== undefined) {
+    if (req.body.type !== undefined && req.body.type !== 'event') {
+      changes.eventStartsAt = null; changes.eventEndsAt = null;
+    } else {
+      const start = req.body.eventStartsAt ? new Date(req.body.eventStartsAt) : null;
+      const end = req.body.eventEndsAt ? new Date(req.body.eventEndsAt) : null;
+      if ((start && !Number.isFinite(start.getTime())) || (end && !Number.isFinite(end.getTime())) || (end && (!start || end <= start))) return res.status(400).json({ error: 'Event end time must be after its start time.' });
+      if ((req.body.type === 'event' || (!req.body.type && (start || end))) && !start) return res.status(400).json({ error: 'Event start time is required.' });
+      changes.eventStartsAt = start; changes.eventEndsAt = end;
+    }
+  }
   for (const [field, max] of [['area', 70], ['details', 240], ['who', 40]]) {
     if (req.body?.[field] !== undefined) {
       const value = cleanText(req.body[field], max);
@@ -627,6 +744,7 @@ app.patch('/api/admin/reports/:id', async (req, res) => {
     }
   }
   if (!Object.keys(changes).length) return res.status(400).json({ error: 'Nothing to change.' });
+  if (changes.type && changes.type !== 'event') { changes.eventStartsAt = null; changes.eventEndsAt = null; }
   try {
     const [updated] = await db.update(reports).set(changes).where(eq(reports.id, id)).returning();
     if (!updated) return res.status(404).json({ error: 'Report not found.' });

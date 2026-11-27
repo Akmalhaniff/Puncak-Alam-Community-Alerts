@@ -3,9 +3,10 @@
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const SITE_TITLE = 'Amaran Banjir Puncak Alam';
-const SITE_DESC = 'Peta laporan banjir dan jalan dari penduduk Puncak Alam. Nampak banjir? Laporkan di sini.';
-const STATUS = { danger: '⚠️ Banjir', uncertain: '⚠️ Belum pasti', clear: '✅ Dah surut' };
+const SITE_TITLE = 'Jiran Puncak Alam';
+const SITE_DESC = 'Papan komuniti untuk acara, barang hilang, bantuan jiran dan makluman setempat di Puncak Alam.';
+const CATEGORY = { flood: 'Banjir', road: 'Jalan', weather: 'Cuaca', utilities: 'Utiliti', safety: 'Keselamatan', community: 'Makluman', event: 'Acara', lost_found: 'Hilang / jumpa', help: 'Bantuan jiran', give_away: 'Barang percuma' };
+const STATUS = { danger: 'Perlu perhatian', uncertain: 'Belum pasti', clear: 'Selesai' };
 const LEVEL = { ankle: 'paras buku lali', knee: 'paras lutut', waist: 'paras pinggang', car: 'kereta tenggelam' };
 
 function fmtTime(date) {
@@ -18,8 +19,10 @@ export function previewFor(report, origin) {
     return { title: SITE_TITLE, description: SITE_DESC, image: `${origin}/icons/og-image.png`, url: `${origin}/`, imageWide: true };
   }
   const level = report.waterLevel ? ` · ${LEVEL[report.waterLevel]}` : '';
+  const category = CATEGORY[report.type] || 'Makluman';
+  const title = report.type === 'flood' ? `${category} · ${STATUS[report.status] || 'Laporan'}: ${report.area}` : `${category}: ${report.area}`;
   return {
-    title: `${STATUS[report.status] || 'Laporan'}: ${report.area}${level}`,
+    title: `${title}${level}`,
     description: `${fmtTime(report.time)} · ${report.details}`.slice(0, 200),
     image: report.hasPhoto ? `${origin}/api/reports/${report.id}/photo?size=full` : `${origin}/icons/og-image.png`,
     url: `${origin}/?r=${report.id}`,

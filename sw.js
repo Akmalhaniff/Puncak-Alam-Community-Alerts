@@ -1,4 +1,4 @@
-// Service worker: makes the site installable and shows flood notifications.
+// Service worker: makes the site installable and shows nearby flood notifications when enabled.
 // It deliberately does not cache pages, so people always see the latest reports.
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -7,7 +7,7 @@ self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim(
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data && event.data.text() }; }
-  const title = data.title || 'Amaran Banjir Puncak Alam';
+  const title = data.title || 'Jiran Puncak Alam';
   event.waitUntil(self.registration.showNotification(title, {
     body: data.body || '',
     icon: '/icons/icon-192.png',

@@ -100,6 +100,8 @@ async function runSchemaSql(conn: { query: (sql: string) => Promise<unknown> }) 
     CREATE INDEX IF NOT EXISTS reports_user_id_idx ON reports (user_id);
     ALTER TABLE reports ADD COLUMN IF NOT EXISTS water_level text;
     ALTER TABLE reports ADD COLUMN IF NOT EXISTS reviewed boolean DEFAULT false;
+    ALTER TABLE reports ADD COLUMN IF NOT EXISTS event_starts_at timestamptz;
+    ALTER TABLE reports ADD COLUMN IF NOT EXISTS event_ends_at timestamptz;
     CREATE TABLE IF NOT EXISTS report_clear_votes (
       report_id integer NOT NULL REFERENCES reports(id) ON DELETE CASCADE,
       voter_key text NOT NULL,
@@ -148,5 +150,23 @@ async function runSchemaSql(conn: { query: (sql: string) => Promise<unknown> }) 
       bytes integer NOT NULL,
       created_at timestamp DEFAULT now()
     );
+    CREATE TABLE IF NOT EXISTS community_threads (
+      id serial PRIMARY KEY,
+      report_id integer NOT NULL REFERENCES reports(id) ON DELETE CASCADE,
+      owner_user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      member_user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_at timestamp DEFAULT now(),
+      updated_at timestamp DEFAULT now()
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS community_threads_pair_idx ON community_threads (report_id, owner_user_id, member_user_id);
+    CREATE TABLE IF NOT EXISTS community_messages (
+      id serial PRIMARY KEY,
+      thread_id integer NOT NULL REFERENCES community_threads(id) ON DELETE CASCADE,
+      sender_user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      body text NOT NULL,
+      created_at timestamp DEFAULT now(),
+      read_at timestamp
+    );
+    CREATE INDEX IF NOT EXISTS community_messages_thread_idx ON community_messages (thread_id, created_at);
   `);
 }

@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#102b2c" />
-  <title>Admin · Puncak Alam Community Alerts</title>
+  <meta name="theme-color" content="#143e35" />
+  <title>Admin · Jiran Puncak Alam</title>
   <style>
     :root{--ink:#122b2b;--muted:#71807c;--paper:#f5f6f0;--line:#e5e9e1;--green:#1e6658;--green2:#dff1e7;--lime:#d3ef72;--red:#b9493e;--redbg:#fff0ee;--amber:#816b29;--amberbg:#fff7df;--shadow:0 16px 48px #17333112;--radius:18px}
     *{box-sizing:border-box}
@@ -114,16 +114,90 @@
       .details{max-width:none}
       .form-row{grid-template-columns:1fr}
     }
+    /* Shared Jiran visual system. */
+    :root{--ink:#17352f;--muted:#71827b;--paper:#f3f3ec;--line:#e3e8dd;--green:#245f4d;--green2:#e8f2e8;--lime:#d5ef78;--red:#b64c43;--redbg:#fff0ed;--amber:#8b6d29;--amberbg:#fff5dc;--shadow:0 18px 54px #193b3210;--radius:21px}
+    body{background:linear-gradient(180deg,#eef1e8 0,#f7f6f0 360px);color:var(--ink);font-family:Inter,"Segoe UI",ui-sans-serif,system-ui,sans-serif}
+    .top{position:sticky;top:0;z-index:30;background:#f7f7f1ed;color:var(--ink);border-bottom:1px solid #e3e8dd;backdrop-filter:blur(16px);padding-top:10px;padding-bottom:10px}
+    .brand{font-size:14px;font-weight:800;letter-spacing:-.035em}
+    .brand-mark{width:38px;height:38px;border-radius:13px;background:var(--green);color:var(--lime);box-shadow:0 5px 14px #143d2a20}
+    .brand small{color:#71827b;font-size:9px;letter-spacing:.14em}
+    .top-right{color:#586c63}
+    .top-right a{color:#426c54}
+    .top-right a:hover{color:#17352f}
+    .auth-btn{background:var(--green);border-color:var(--green);border-radius:999px;padding:8px 14px}
+    .shell{max-width:1160px;padding:30px 26px 58px}
+    h1{font-family:Georgia,"Times New Roman",serif;font-size:36px;font-weight:500;letter-spacing:-.035em;color:#203f34;margin:0 0 5px}
+    .sub{font-size:13px;color:#819087;margin-bottom:22px}
+    .gate{background:#fffefa;border:1px solid #e3e8dd;border-radius:23px;padding:38px 26px;box-shadow:var(--shadow)}
+    .gate h2{font-family:Georgia,"Times New Roman",serif;font-size:23px;font-weight:500;color:#203f34}
+    .gate p{color:#71827b;line-height:1.6}
+    .btn{background:var(--green);border-radius:999px;padding:10px 15px;box-shadow:0 4px 12px #1e665817}
+    .btn:hover{background:#184a3b}
+    .btn.secondary{background:#fffefa;border-color:var(--line)}
+    .btn.secondary:hover{background:#f1f4eb}
+    .btn.danger{background:#b64c43}
+    .cards{gap:11px;margin-bottom:21px}
+    .card{background:#fffefa;border:1px solid #e3e8dd;border-radius:16px;padding:15px;box-shadow:0 4px 16px #193b3208}
+    .card .label{color:#71827b;font-size:9px;letter-spacing:.11em}
+    .card strong{font-size:25px;color:#244b3b}
+    .card.bad{background:#fff4ef;border-color:#f0d7cf}
+    .card.good strong{color:#397452}
+    .tabs{gap:6px;border:0;margin:0 0 13px;flex-wrap:wrap}
+    .tab{border:1px solid #e0e7dd;background:#fffefa;border-radius:999px;padding:9px 14px;margin:0;color:#64766a;font-size:12px;transition:.16s}
+    .tab:hover{background:#eff4e9;border-color:#cbd9c8}
+    .tab.active{background:#235d4b;color:#fff;border-color:#235d4b;box-shadow:0 4px 12px #235d4b24}
+    .panel{background:#fffefa;border:1px solid #e3e8dd;border-radius:20px;box-shadow:0 16px 44px #193b320c}
+    .toolbar{padding:15px;border-color:#e7ebe3}
+    .toolbar input,.toolbar select,.maint input{border-color:#dfe7dc;border-radius:11px;background:#fffefa;padding:9px 11px;color:var(--ink)}
+    th{background:#f6f7f0;color:#75857b;border-color:#e5eae2;padding:11px}
+    td{padding:12px 11px;border-color:#edf0e9}
+    .details{color:#586d61;line-height:1.5}
+    .meta{color:#869289}
+    .pill{border-radius:999px;padding:4px 8px}
+    .pill.danger{background:#fff0e9;color:#a7563c}
+    .pill.uncertain{background:#fff5dc;color:#8b6d29}
+    .pill.clear{background:#e9f4e9;color:#397657}
+    .pill.type{background:#edf3e8;color:#46694f}
+    .maint{padding:20px}
+    .maint section{border-color:#e3e8dd;border-radius:16px;background:#fffefa}
+    .maint h3{color:#284b3d}
+    dialog{border-radius:22px;background:#fffefa;overflow-x:hidden}
+    dialog::backdrop{background:#102b2588;backdrop-filter:blur(5px)}
+    .modal-head{border-color:#e8ece4;background:#fffefa}
+    .modal-head h2{font-family:Georgia,"Times New Roman",serif;font-size:21px;font-weight:500;color:#203f34}
+    .x{background:#f0f3eb;border-radius:50%}
+    .field label{color:#3d594b}
+    .field input,.field select,.field textarea{border-color:#dfe7dc;border-radius:12px;background:#fffefa}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:#6e9a79;outline:0;box-shadow:0 0 0 3px #6e9a7920}
+    .toast{background:#194b3d;border-radius:999px;box-shadow:0 12px 30px #142d2540}
+    :focus-visible{outline:3px solid #95bd62!important;outline-offset:2px}
+    @media(max-width:700px){
+      .top{padding:9px 13px}
+      .shell{padding:21px 13px 42px}
+      h1{font-size:31px}
+      .cards{gap:8px}
+      .card{padding:12px}
+      .card strong{font-size:22px}
+      .tabs{gap:6px}
+      .tab{padding:8px 12px;font-size:11px}
+      .panel{border-radius:17px}
+      .toolbar{padding:11px}
+      .row-actions{flex-wrap:wrap}
+      td{padding:4px 8px}
+      tr{padding:10px 4px}
+      .maint{padding:12px}
+      .maint section{padding:13px}
+    }
   </style>
 </head>
 <body>
   <header class="top">
     <div class="brand">
-      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5 20 6v5.7c0 5-3.4 8.1-8 9.8-4.6-1.7-8-4.8-8-9.8V6l8-3.5Z" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 13.2c1.8-1.2 3.1-1.2 4.8 0 1.7 1.2 3.1 1.2 5 0M8.2 16.1c1.2-.8 2.2-.8 3.4 0 1.2.8 2.2.8 3.5 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
-      <span>Puncak Alam Alerts<small>Admin</small></span>
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m2.5 10 6.5-6 6.5 6v10h-13zM14 12l4-3.5 4 3.5v8h-8" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 13h2.5v2.5H6zM17 14h2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+      <span>Jiran Puncak Alam<small>Admin</small></span>
     </div>
     <div class="top-right">
-      <a href="/">← Back to map</a>
+      <a href="/">← Back to community board</a>
       <span class="who" id="whoAmI"></span>
       <span id="authSlot"></span>
     </div>
@@ -132,11 +206,11 @@
   <main class="shell">
     <div class="gate" id="gateLoading"><h2>Checking access…</h2><p>One moment.</p></div>
     <div class="gate" id="gateSignIn" hidden><h2>Admin sign-in</h2><p>Sign in with the admin Google account to manage reports.</p><button class="btn" type="button" id="gateSignInBtn">Sign in with Google</button></div>
-    <div class="gate" id="gateDenied" hidden><h2>Not an admin account</h2><p>This page is only for the site admin. You can still post and manage your own reports on the map.</p><a class="btn secondary" href="/">Back to the map</a></div>
+    <div class="gate" id="gateDenied" hidden><h2>Not an admin account</h2><p>This page is only for the site admin. You can still share posts and manage your own from the community board.</p><a class="btn secondary" href="/">Back to the board</a></div>
 
     <div id="app" hidden>
       <h1>Admin</h1>
-      <p class="sub">Manage every report and see who is posting.</p>
+      <p class="sub">Review community posts and manage moderation.</p>
 
       <div class="cards" id="cards"></div>
 
@@ -150,8 +224,8 @@
       <div class="panel" id="tab-reports">
         <div class="toolbar">
           <input type="search" id="q" placeholder="Search area, details, name or email…" aria-label="Search reports" />
-          <select id="fType" aria-label="Type"><option value="">All types</option><option value="flood">Flood</option><option value="road">Road</option><option value="weather">Weather</option><option value="utilities">Utilities</option><option value="safety">Safety</option><option value="community">Community</option></select>
-          <select id="fStatus" aria-label="Status"><option value="">All statuses</option><option value="danger">Flooded</option><option value="uncertain">Needs confirmation</option><option value="clear">Clear</option><option value="flagged">🚩 Flagged</option></select>
+          <select id="fType" aria-label="Type"><option value="">All types</option><option value="community">Local update</option><option value="event">Event</option><option value="lost_found">Lost / found</option><option value="help">Neighbour help</option><option value="give_away">Free item</option><option value="road">Road</option><option value="utilities">Utilities</option><option value="safety">Safety</option><option value="flood">Flood</option><option value="weather">Weather</option></select>
+          <select id="fStatus" aria-label="Status"><option value="">All statuses</option><option value="danger">Needs attention</option><option value="uncertain">Unconfirmed</option><option value="clear">Resolved</option><option value="flagged">🚩 Flagged</option></select>
           <select id="fAge" aria-label="Age"><option value="">Any time</option><option value="24">Last 24 hours</option><option value="168">Last 7 days</option><option value="-168">Older than 7 days</option></select>
           <span class="spacer"></span>
           <span class="count" id="reportCount"></span>
@@ -177,6 +251,7 @@
         </table>
       </div>
 
+
       <div class="panel" id="tab-users" hidden>
         <div id="usersError" class="error" hidden></div>
         <table>
@@ -194,8 +269,8 @@
             <pre class="dberr" id="dbError" hidden></pre>
           </section>
           <section>
-            <h3>Clear out old reports</h3>
-            <p>Permanently deletes every report older than the number of days you choose.</p>
+            <h3>Clear out old posts</h3>
+            <p>Permanently deletes every post older than the number of days you choose.</p>
             <div class="row"><label for="purgeDays" class="count">Older than</label><input type="number" id="purgeDays" min="1" max="365" value="30" /><span class="count">days</span><button class="btn danger small" type="button" id="purgeBtn">Delete old reports</button></div>
           </section>
         </div>
@@ -208,9 +283,10 @@
       <div class="modal-head"><h2>Edit report</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
       <div class="form">
         <div class="form-row">
-          <div class="field"><label for="eType">Type</label><select id="eType"><option value="flood">Flood / water level</option><option value="road">Road condition</option><option value="weather">Heavy rain</option><option value="utilities">Utilities outage</option><option value="safety">Safety hazard</option><option value="community">Community update</option></select></div>
-          <div class="field"><label for="eStatus">Status</label><select id="eStatus"><option value="danger">Flooded / rising water</option><option value="uncertain">Use caution / not confirmed</option><option value="clear">Clear</option></select></div>
+          <div class="field"><label for="eType">Type</label><select id="eType"><option value="community">Local update</option><option value="event">Local event</option><option value="lost_found">Lost / found item</option><option value="help">Neighbour help</option><option value="give_away">Free item</option><option value="road">Road condition</option><option value="utilities">Utilities outage</option><option value="safety">Safety concern</option><option value="flood">Flood / water level</option><option value="weather">Heavy rain</option></select></div>
+          <div class="field"><label for="eStatus">Status</label><select id="eStatus"><option value="danger">Needs attention</option><option value="uncertain">Unconfirmed</option><option value="clear">Resolved</option></select></div>
         </div>
+        <div class="form-row" id="editEventFields" hidden><div class="field"><label for="eEventStart">Event start</label><input id="eEventStart" type="datetime-local" /></div><div class="field"><label for="eEventEnd">Event end</label><input id="eEventEnd" type="datetime-local" /></div></div>
         <div class="field"><label for="eArea">Area or road</label><input id="eArea" required maxlength="70" /></div>
         <div class="field"><label for="eDetails">Details</label><textarea id="eDetails" required maxlength="240"></textarea></div>
         <div class="field"><label for="eWho">Shown as posted by</label><input id="eWho" required maxlength="40" /></div>
@@ -268,7 +344,8 @@
 
   <script>
     const HOUR = 3600000;
-    const STATUS_LABEL = { danger: 'Flooded', uncertain: 'Needs confirmation', clear: 'Clear' };
+    const STATUS_LABEL = { danger: 'Needs attention', uncertain: 'Unconfirmed', clear: 'Resolved' };
+    const TYPE_LABEL = { community: 'Local update', event: 'Event', lost_found: 'Lost / found', help: 'Neighbour help', give_away: 'Free item', road: 'Road', utilities: 'Utilities', safety: 'Safety', flood: 'Flood', weather: 'Weather' };
     let reports = [], users = [], hotspotsList = [], selected = new Set(), editingId = null, editingHotspot = null;
 
     const $ = id => document.getElementById(id);
@@ -379,7 +456,7 @@
 
     function renderCards() {
       const day = reports.filter(r => Date.now() - new Date(r.time) < 24 * HOUR);
-      const activeFloods = day.filter(r => r.status === 'danger').length;
+      const openReports = day.filter(r => r.status !== 'clear').length;
       const signedIn = reports.filter(r => r.userId != null).length;
       const db = !health ? { cls: '', value: '…', note: 'Checking' }
         : health.ok ? { cls: 'good', value: 'OK', note: `${health.sizeMB} MB used · ${health.photos} photos` }
@@ -388,7 +465,7 @@
         { label: 'Database', value: db.value, note: db.note, cls: db.cls },
         { label: 'Reports', value: reports.length, note: `${signedIn} from signed-in users` },
         { label: 'Last 24 hours', value: day.length, note: 'new reports' },
-        { label: 'Flooded now', value: activeFloods, note: 'danger reports, last 24 h', cls: activeFloods ? 'bad' : '' },
+        { label: 'Open posts', value: openReports, note: 'last 24 hours', cls: openReports ? 'bad' : '' },
         { label: 'Users', value: users.length, note: 'signed in at least once' },
         { label: 'Flagged', value: reports.filter(r => r.flagCount > 0).length, note: `${reports.filter(r => r.hidden).length} hidden until you check`, cls: reports.some(r => r.hidden) ? 'bad' : '' },
       ];
@@ -418,7 +495,7 @@
           <td class="check"><input type="checkbox" data-select="${r.id}" ${selected.has(r.id) ? 'checked' : ''} aria-label="Select report" /></td>
           <td class="meta">${esc(fmtTime(r.time))}<br/>${esc(ago(r.time))}</td>
           <td><div class="area">${esc(r.area)}</div><div class="details">${esc(r.details)}</div>${r.hasPhoto ? `<a href="/api/reports/${r.id}/photo?size=full" target="_blank" rel="noopener"><img class="thumb" src="/api/reports/${r.id}/photo" alt="Report photo" loading="lazy" /></a>` : ''}</td>
-          <td><span class="pill type">${esc(r.type)}</span> <span class="pill ${esc(r.status)}">${esc(STATUS_LABEL[r.status] || r.status)}</span>${r.flagCount > 0 ? ` <span class="pill flag">🚩 ${esc(r.flagCount)}</span>` : ''}${r.hidden ? ' <span class="pill hidden-pill">Hidden</span>' : ''}</td>
+          <td><span class="pill type">${esc(TYPE_LABEL[r.type] || r.type)}</span> <span class="pill ${esc(r.status)}">${esc(STATUS_LABEL[r.status] || r.status)}</span>${r.flagCount > 0 ? ` <span class="pill flag">🚩 ${esc(r.flagCount)}</span>` : ''}${r.hidden ? ' <span class="pill hidden-pill">Hidden</span>' : ''}</td>
           <td>${esc(r.who || '—')}${r.authorEmail ? `<div class="meta">${esc(r.authorEmail)}</div>` : '<div class="meta">not signed in</div>'}</td>
           <td><div class="row-actions">${r.flagCount > 0 ? `<button class="btn small" type="button" data-keep="${r.id}" title="It's fine: clear flags and show it again">Keep</button>` : ''}<button class="btn secondary small" type="button" data-edit="${r.id}">Edit</button><button class="btn danger small" type="button" data-delete="${r.id}">Delete</button></div></td>
         </tr>`).join('') : `<tr><td colspan="6" class="empty">${reports.length ? 'No reports match these filters.' : 'No reports yet.'}</td></tr>`;
@@ -519,14 +596,17 @@
       editingId = id;
       $('eType').value = r.type; $('eStatus').value = r.status;
       $('eArea').value = r.area; $('eDetails').value = r.details; $('eWho').value = r.who || 'Community member';
+      const localInput = iso => { if (!iso) return ''; const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,16); };
+      $('eEventStart').value = localInput(r.eventStartsAt); $('eEventEnd').value = localInput(r.eventEndsAt); $('editEventFields').hidden = r.type !== 'event';
       $('editDialog').showModal();
     }
+    $('eType').addEventListener('change', () => { $('editEventFields').hidden = $('eType').value !== 'event'; });
 
     $('editForm').onsubmit = async e => {
       e.preventDefault();
       const submit = e.target.querySelector('[type=submit]'); submit.disabled = true;
       try {
-        await api(`/api/admin/reports/${editingId}`, { method: 'PATCH', body: { type: $('eType').value, status: $('eStatus').value, area: $('eArea').value, details: $('eDetails').value, who: $('eWho').value } });
+        await api(`/api/admin/reports/${editingId}`, { method: 'PATCH', body: { type: $('eType').value, status: $('eStatus').value, area: $('eArea').value, details: $('eDetails').value, who: $('eWho').value, eventStartsAt: $('eEventStart').value ? new Date($('eEventStart').value).toISOString() : null, eventEndsAt: $('eEventEnd').value ? new Date($('eEventEnd').value).toISOString() : null } });
         $('editDialog').close();
         toast('Report updated.');
         await loadReports();
