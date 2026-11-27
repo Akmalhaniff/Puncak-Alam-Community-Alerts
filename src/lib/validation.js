@@ -1,6 +1,6 @@
 // Input rules for reports. Pure functions, so they can be unit-tested without a server or database.
 
-export const TYPES = new Set(['flood', 'road', 'weather']);
+export const TYPES = new Set(['flood', 'road', 'weather', 'utilities', 'safety', 'community']);
 export const STATUSES = new Set(['danger', 'uncertain', 'clear']);
 export const WATER_LEVELS = new Set(['ankle', 'knee', 'waist', 'car']);
 // Generous box around Puncak Alam / Kuala Selangor so pins can't be dropped on the other side of the world.

@@ -150,7 +150,7 @@
       <div class="panel" id="tab-reports">
         <div class="toolbar">
           <input type="search" id="q" placeholder="Search area, details, name or email…" aria-label="Search reports" />
-          <select id="fType" aria-label="Type"><option value="">All types</option><option value="flood">Flood</option><option value="road">Road</option><option value="weather">Weather</option></select>
+          <select id="fType" aria-label="Type"><option value="">All types</option><option value="flood">Flood</option><option value="road">Road</option><option value="weather">Weather</option><option value="utilities">Utilities</option><option value="safety">Safety</option><option value="community">Community</option></select>
           <select id="fStatus" aria-label="Status"><option value="">All statuses</option><option value="danger">Flooded</option><option value="uncertain">Needs confirmation</option><option value="clear">Clear</option><option value="flagged">🚩 Flagged</option></select>
           <select id="fAge" aria-label="Age"><option value="">Any time</option><option value="24">Last 24 hours</option><option value="168">Last 7 days</option><option value="-168">Older than 7 days</option></select>
           <span class="spacer"></span>
@@ -208,7 +208,7 @@
       <div class="modal-head"><h2>Edit report</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
       <div class="form">
         <div class="form-row">
-          <div class="field"><label for="eType">Type</label><select id="eType"><option value="flood">Flood / water level</option><option value="road">Road condition</option><option value="weather">Heavy rain</option></select></div>
+          <div class="field"><label for="eType">Type</label><select id="eType"><option value="flood">Flood / water level</option><option value="road">Road condition</option><option value="weather">Heavy rain</option><option value="utilities">Utilities outage</option><option value="safety">Safety hazard</option><option value="community">Community update</option></select></div>
           <div class="field"><label for="eStatus">Status</label><select id="eStatus"><option value="danger">Flooded / rising water</option><option value="uncertain">Use caution / not confirmed</option><option value="clear">Clear</option></select></div>
         </div>
         <div class="field"><label for="eArea">Area or road</label><input id="eArea" required maxlength="70" /></div>

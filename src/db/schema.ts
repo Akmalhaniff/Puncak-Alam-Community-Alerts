@@ -14,7 +14,7 @@ export const users = pgTable('users', {
 export const reports = pgTable('reports', {
   id: serial('id').primaryKey(),
   userId: integer('user_id').references(() => users.id),
-  type: text('type').notNull(), // 'flood', 'road', 'weather'
+  type: text('type').notNull(), // flood, road, weather, utilities, safety, community
   status: text('status').notNull(), // 'danger', 'uncertain', 'clear'
   area: text('area').notNull(),
   details: text('details').notNull(),

@@ -1,15 +1,15 @@
 # Puncak Alam Community Alerts
 
-A community map for sharing flood, heavy-rain, and road-condition observations around Puncak Alam.
+A community map for sharing local safety alerts, service disruptions, road and weather conditions, and community updates around Puncak Alam.
 
-Residents pin a report on the map with the area, what they're seeing, and when. Everyone sees the same board, and it refreshes every minute.
+Residents pin a report on the map with the category, area, what they're seeing, and when. Categories include floods, road hazards, severe weather, utility outages, safety hazards, and community updates. Everyone sees the same board, and it refreshes every minute.
 
 > These are community observations, not official alerts. Never drive or walk through floodwater. For immediate danger in Malaysia, call **999**.
 
 ## Features
 
 - **Map**: [MapLibre GL JS](https://maplibre.org/) with free [OpenFreeMap](https://openfreemap.org/) tiles. No API key and no usage limits.
-- **Reports**: flood, road, or rain updates, with an optional exact map point. Reports are stored in PostgreSQL via Drizzle ORM. Any Postgres works; the free tier of [Neon](https://neon.tech) is recommended.
+- **Reports**: flood, road, weather, utility outage, safety hazard, or community updates, with an optional exact map point. Reports are stored in PostgreSQL via Drizzle ORM. Any Postgres works; the free tier of [Neon](https://neon.tech) is recommended.
 - **Now clear**: anyone can mark a flood or road report as passable. This posts a follow-up "clear" report, and the original is shown as *later reported clear* and taken off the map.
 - **Freshness**: reports older than 2 hours fade. Reports older than 24 hours are hidden behind a "Show older reports" button.
 - **Google Sign-In (optional)**: signed-in reports show a ✓ and always use the poster's Google name. Signed-in users can remove their own reports.

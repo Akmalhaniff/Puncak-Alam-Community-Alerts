@@ -342,6 +342,9 @@
           <button class="filter" data-filter="flood" data-t="f_flood"></button>
           <button class="filter" data-filter="road" data-t="f_road"></button>
           <button class="filter" data-filter="weather" data-t="f_weather"></button>
+          <button class="filter" data-filter="utilities" data-t="f_utilities"></button>
+          <button class="filter" data-filter="safety" data-t="f_safety"></button>
+          <button class="filter" data-filter="community" data-t="f_community"></button>
         </div>
         <div class="feed" id="feed"></div>
       </div>
@@ -365,7 +368,7 @@
       <div class="form">
         <div class="form-row">
           <div class="field"><label for="rArea" data-t="f_area"></label><input id="rArea" required maxlength="70" data-t-ph="f_area_ph" /></div>
-          <div class="field"><label for="rType" data-t="f_type"></label><select id="rType"><option value="flood" data-t="type_flood"></option><option value="road" data-t="type_road"></option><option value="weather" data-t="type_weather"></option></select></div>
+          <div class="field"><label for="rType" data-t="f_type"></label><select id="rType"><option value="flood" data-t="type_flood"></option><option value="road" data-t="type_road"></option><option value="weather" data-t="type_weather"></option><option value="utilities" data-t="type_utilities"></option><option value="safety" data-t="type_safety"></option><option value="community" data-t="type_community"></option></select></div>
         </div>
         <div class="form-row">
           <div class="field"><label for="rStatus" data-t="f_status"></label><select id="rStatus"><option value="danger" data-t="status_danger_opt"></option><option value="uncertain" data-t="status_uncertain_opt"></option><option value="clear" data-t="status_clear_opt"></option></select></div>
@@ -482,7 +485,7 @@
         hs_popup_note: 'Dari laporan penduduk, Apr 2025 – Nov 2026. Tempat anggaran.',
         hs_source: 'Dari mesej banjir dalam group WhatsApp "UPDATE BANDAR PUNCAK ALAM", Apr 2025 – Nov 2026. "Hari" ialah berapa hari tempat itu dilapor banjir. Tempat adalah anggaran.',
         filters_aria: 'Tapis laporan',
-        f_all: 'Semua', f_flood: 'Banjir', f_road: 'Jalan', f_weather: 'Hujan',
+        f_all: 'Semua', f_flood: 'Banjir', f_road: 'Jalan', f_weather: 'Hujan', f_utilities: 'Utiliti', f_safety: 'Keselamatan', f_community: 'Komuniti',
         bottom_note: 'Kecemasan? Telefon',
         sign_in: 'Log masuk', sign_out: 'Log keluar', signed_in: 'Dah log masuk.',
         name_locked: 'Nama Google anda digunakan',
@@ -490,7 +493,7 @@
         form_sub: 'Beritahu di mana dan apa yang anda nampak.',
         close: 'Tutup',
         f_area: 'Tempat atau jalan', f_area_ph: 'cth: Fasa 1, dekat lampu isyarat',
-        f_type: 'Jenis', type_flood: 'Banjir / air naik', type_road: 'Masalah jalan', type_weather: 'Hujan lebat',
+        f_type: 'Jenis', type_flood: 'Banjir / air naik', type_road: 'Masalah jalan', type_weather: 'Hujan lebat', type_utilities: 'Gangguan utiliti', type_safety: 'Bahaya / kecemasan', type_community: 'Makluman komuniti',
         f_status: 'Apa yang anda nampak?',
         status_danger_opt: 'Banjir / air naik', status_uncertain_opt: 'Hati-hati / belum pasti', status_clear_opt: 'Dah surut / boleh lalu',
         f_name: 'Nama (tak wajib)', f_name_ph: 'Nama anda',
@@ -557,16 +560,16 @@
         donate_zoom: 'Tekan gambar untuk besarkan.', donate_save: 'Simpan gambar QR', donate_note: 'Ikhlas sahaja, app ni tetap percuma. Terima kasih banyak! 🙏',
       },
       en: {
-        page_title: 'Puncak Alam Flood Alerts',
-        brand: 'Puncak Alam Flood Alerts',
+        page_title: 'Puncak Alam Community Alerts',
+        brand: 'Puncak Alam Community Alerts',
         lang_label: 'Language',
         eyebrow: 'Puncak Alam · reports from residents',
         headline: 'Where is it flooded now?',
-        lead: 'See flood and road reports from people nearby. Seen a flood? Report it here.',
+        lead: 'See local safety alerts, service disruptions and community updates. Share what is happening nearby.',
         report_btn: '＋ Report a flood',
         notice: '<b>Never drive or walk through floodwater.</b> Check when and where a report was made. Emergency? Call <a href="tel:999">999</a>.',
         notice_retention: 'Reports and photos are deleted automatically after 7 days.',
-        map_title: 'Flood map',
+        map_title: 'Community map',
         map_sub: 'Latest reports from residents',
         live_label: 'From residents',
         map_aria: 'Map of Puncak Alam',
@@ -580,15 +583,15 @@
         hs_popup_note: 'From residents’ reports, Apr 2025 – Nov 2026. Approximate spot.',
         hs_source: 'From flood messages in the WhatsApp group "UPDATE BANDAR PUNCAK ALAM", Apr 2025 – Nov 2026. "Days" means how many days the spot was reported flooded. Spots are approximate.',
         filters_aria: 'Filter reports',
-        f_all: 'All', f_flood: 'Flood', f_road: 'Roads', f_weather: 'Rain',
+        f_all: 'All', f_flood: 'Flood', f_road: 'Roads', f_weather: 'Rain', f_utilities: 'Utilities', f_safety: 'Safety', f_community: 'Community',
         bottom_note: 'Emergency? Call',
         sign_in: 'Sign in', sign_out: 'Sign out', signed_in: 'Signed in.',
         name_locked: 'Your Google name is used',
-        form_title: 'Report a flood or road problem',
+        form_title: 'Share a community alert',
         form_sub: 'Tell us where it is and what you see.',
         close: 'Close',
         f_area: 'Place or road', f_area_ph: 'e.g. Fasa 1, near the traffic lights',
-        f_type: 'Type', type_flood: 'Flood / water rising', type_road: 'Road problem', type_weather: 'Heavy rain',
+        f_type: 'Type', type_flood: 'Flood / water rising', type_road: 'Road problem', type_weather: 'Heavy rain', type_utilities: 'Power / water / internet outage', type_safety: 'Hazard / emergency', type_community: 'Community update',
         f_status: 'What do you see?',
         status_danger_opt: 'Flooded / water rising', status_uncertain_opt: 'Be careful / not sure', status_clear_opt: 'Clear / can pass',
         f_name: 'Name (optional)', f_name_ph: 'Your name',
