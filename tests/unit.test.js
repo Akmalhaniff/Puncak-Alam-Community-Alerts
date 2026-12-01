@@ -152,3 +152,25 @@ test('Telegram is off without a token, and never throws on network errors', asyn
   assert.equal(broken.adminEnabled, true);
   assert.equal(await broken.toAdmin('hi'), false);
 });
+
+test('Telegram logs say why a send failed, never the token, and retry once on network errors', async () => {
+  const logged = [], warn = console.warn;
+  console.warn = (...a) => logged.push(a.join(' '));
+  try {
+    let calls = 0;
+    const tg = makeTelegram({ TELEGRAM_BOT_TOKEN: ' 123:SECRET \n', TELEGRAM_CHANNEL_ID: '@c' }, async url => {
+      calls++;
+      throw Object.assign(new TypeError(`fetch failed for ${url}`), { cause: { code: 'ETIMEDOUT' } });
+    });
+    assert.equal(await tg.toChannel('hi'), false);
+    assert.equal(calls, 2);
+    assert.ok(logged.every(l => !l.includes('SECRET')), logged.join('\n'));
+    assert.match(logged[0], /ETIMEDOUT.*retrying/);
+
+    const refused = makeTelegram({ TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHANNEL_ID: '@c' }, async () => new Response('{"ok":false,"description":"Bad Request: chat not found"}', { status: 400 }));
+    assert.equal(await refused.toChannel('hi'), false);
+    assert.match(logged.at(-1), /HTTP 400 Bad Request: chat not found/);
+  } finally {
+    console.warn = warn;
+  }
+});

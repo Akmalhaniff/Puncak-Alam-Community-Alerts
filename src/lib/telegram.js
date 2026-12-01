@@ -30,24 +30,39 @@ export function flaggedAdminText(report, origin, flags) {
 }
 
 export function makeTelegram(env = process.env, doFetch = fetch) {
-  const token = env.TELEGRAM_BOT_TOKEN;
-  const api = (env.TELEGRAM_API || 'https://api.telegram.org').replace(/\/+$/, '');
-  const channel = env.TELEGRAM_CHANNEL_ID || '';
-  const admin = env.TELEGRAM_ADMIN_CHAT_ID || '';
+  // Trim: values pasted into a dashboard often carry a stray space or newline.
+  const token = (env.TELEGRAM_BOT_TOKEN || '').trim();
+  const api = (env.TELEGRAM_API || 'https://api.telegram.org').trim().replace(/\/+$/, '');
+  const channel = (env.TELEGRAM_CHANNEL_ID || '').trim();
+  const admin = (env.TELEGRAM_ADMIN_CHAT_ID || '').trim();
+  async function attempt(chatId, text) {
+    const res = await doFetch(`${api}/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (res.ok) return true;
+    // Telegram explains refusals, e.g. "Bad Request: chat not found". The token is never logged.
+    let why = '';
+    try { why = (await res.json())?.description || ''; } catch { /* not JSON */ }
+    console.warn(`Telegram send failed: HTTP ${res.status} ${why}`.trim());
+    return false;
+  }
   async function send(chatId, text) {
     if (!token || !chatId) return false;
-    try {
-      const res = await doFetch(`${api}/bot${token}/sendMessage`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ chat_id: chatId, text }),
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!res.ok) console.warn('Telegram send failed: HTTP', res.status);
-      return res.ok;
-    } catch (err) {
-      console.warn('Telegram send failed:', err.message);
-      return false;
+    for (let tries = 1; ; tries++) {
+      try {
+        return await attempt(chatId, text);
+      } catch (err) {
+        // Network-level failure: say why (DNS, timeout, connection refused), then retry once.
+        const cause = err.cause?.code || err.cause?.message || err.name;
+        const line = `Telegram send failed: ${err.message}${cause ? ` (${cause})` : ''}${tries === 1 ? ', retrying' : ''}`;
+        console.warn(line.split(token).join('<token>')); // a bad URL error would otherwise print the token
+
+        if (tries >= 2) return false;
+        await new Promise(r => setTimeout(r, 1500));
+      }
     }
   }
   return {

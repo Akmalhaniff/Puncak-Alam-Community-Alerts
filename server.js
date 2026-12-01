@@ -8,6 +8,7 @@ import { and, asc, desc, eq, getTableColumns, inArray, isNull, lt, ne, or, sql }
 import { adminAuth } from './src/lib/firebase-admin.ts';
 import * as webpush from 'web-push';
 import fs from 'fs';
+import dns from 'dns';
 import { STATUSES, TYPES, cleanText, inBounds, validateHotspot, validateReport } from './src/lib/validation.js';
 import { parsePhoto } from './src/lib/photos.js';
 import { coordsFromGoogleMapsUrl, distanceKm, isAllowedMapsLink } from './src/lib/geo.js';
@@ -18,6 +19,10 @@ import { channelText, flaggedAdminText, makeTelegram } from './src/lib/telegram.
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+// Some hosts (Render's free plan among them) have no outbound IPv6. Try IPv4 addresses first so calls to
+// services with both, like api.telegram.org, don't fail with "fetch failed".
+dns.setDefaultResultOrder('ipv4first');
 
 const app = express();
 // PORT=0 means "any free port" (used by the tests); empty or unset means 3000.
