@@ -96,8 +96,8 @@ test('isAllowedMapsLink only allows Google Maps links over https', () => {
 });
 
 test('link preview for a report uses its photo and escapes HTML', () => {
-  const p = previewFor({ id: 7, status: 'danger', area: 'Depan "Proton" <b>', details: 'Air naik', time: '2026-11-19T07:00:00Z', waterLevel: 'knee', hasPhoto: true }, 'https://x.test');
-  assert.equal(p.title, '⚠️ Banjir: Depan "Proton" <b> · paras lutut');
+  const p = previewFor({ id: 7, type: 'flood', status: 'danger', area: 'Depan "Proton" <b>', details: 'Air naik', time: '2026-11-19T07:00:00Z', waterLevel: 'knee', hasPhoto: true }, 'https://x.test');
+  assert.equal(p.title, 'Banjir · Perlu perhatian: Depan "Proton" <b> · paras lutut');
   assert.equal(p.image, 'https://x.test/api/reports/7/photo?size=full');
   assert.equal(p.url, 'https://x.test/?r=7');
   const html = metaTags(p);

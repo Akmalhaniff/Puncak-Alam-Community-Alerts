@@ -27,7 +27,7 @@ test('serves only the public files, never the code', async () => {
 
 test('home page has link-preview tags', async () => {
   const { data } = await app.api('GET', '/');
-  assert.match(data, /<meta property="og:title" content="Amaran Banjir Puncak Alam" \/>/);
+  assert.match(data, /<meta property="og:title" content="Jiran Puncak Alam" \/>/);
   assert.match(data, /og-image\.png/);
   assert.ok(!data.includes('<!--OG-->'));
 });
@@ -135,7 +135,7 @@ test('flagging needs a Google sign-in; 3 signed-in accounts hide a report and it
 test('a shared report link has its own preview', async () => {
   const { data: r } = await app.api('POST', '/api/reports', { ip: freshIp(), body: flood({ area: 'TEST preview spot', waterLevel: 'waist' }) });
   const { data } = await app.api('GET', `/?r=${r.id}`);
-  assert.match(data, /og:title" content="⚠️ Banjir: TEST preview spot · paras pinggang"/);
+  assert.match(data, /og:title" content="Banjir · [^"]+: TEST preview spot · paras pinggang"/);
   assert.match(data, new RegExp(`og:url" content="http://127.0.0.1:\\d+/\\?r=${r.id}"`));
 });
 

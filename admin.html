@@ -6,25 +6,28 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#143e35" />
   <title>Admin · Jiran Puncak Alam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root{--ink:#122b2b;--muted:#71807c;--paper:#f5f6f0;--line:#e5e9e1;--green:#1e6658;--green2:#dff1e7;--lime:#d3ef72;--red:#b9493e;--redbg:#fff0ee;--amber:#816b29;--amberbg:#fff7df;--shadow:0 16px 48px #17333112;--radius:18px}
+    :root{--ink:#132a24;--muted:#64756d;--paper:#f4f5ef;--line:#e2e7dc;--green:#1b5c49;--green2:#e8f2ec;--lime:#d5ef78;--red:#c24638;--redbg:#fff1ef;--amber:#9e6115;--amberbg:#fff6e3;--shadow:0 14px 40px rgba(17,59,48,.08);--radius:20px}
     *{box-sizing:border-box}
-    body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+    body{margin:0;background:radial-gradient(circle at 12% 0%,rgba(213,239,120,.16),transparent 36%),var(--paper);color:var(--ink);font-family:"Plus Jakarta Sans",Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
     button,input,select,textarea{font:inherit}
     button{cursor:pointer}
     a{color:var(--green)}
-    .top{background:#102b2c;color:#f7f8f1;padding:13px max(20px,calc((100vw - 1200px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
-    .brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.02em}
-    .brand-mark{width:34px;height:34px;border-radius:11px;background:var(--lime);display:grid;place-items:center;color:#133735}
+    .top{position:sticky;top:0;z-index:30;background:rgba(244,245,239,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);color:var(--ink);padding:12px max(24px,calc((100vw - 1260px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em}
+    .brand-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#113b30,var(--green));display:grid;place-items:center;color:var(--lime)}
     .brand-mark svg{width:20px}
-    .brand small{display:block;color:#a9beb5;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
-    .top-right{display:flex;align-items:center;gap:10px;font-size:12px;color:#d1ddd8}
-    .top-right a{color:#d1ddd8;text-decoration:none;font-weight:650}
-    .top-right a:hover{color:#fff}
-    .auth-btn{background:#1e6658;color:#fff;border:1px solid #328272;padding:7px 12px;border-radius:10px;font-size:11px;font-weight:700}
-    .auth-btn.signout{background:#b9493e;border-color:#d76255}
-    .shell{max-width:1200px;margin:auto;padding:26px 20px 60px}
-    h1{font-size:28px;letter-spacing:-.04em;margin:0 0 4px}
+    .brand small{display:block;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+    .top-right{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+    .top-right a{color:var(--green);text-decoration:none;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px}
+    .top-right a:hover{background:var(--green2)}
+    .auth-btn{background:var(--green);color:#fff;border:1px solid var(--green);padding:8px 14px;border-radius:999px;font-size:12px;font-weight:700}
+    .auth-btn.signout{background:var(--red);border-color:var(--red)}
+    .shell{max-width:1260px;margin:auto;padding:26px 24px 60px}
+    h1{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:32px;letter-spacing:-.03em;margin:0 0 4px}
     .sub{color:var(--muted);font-size:13px;margin:0 0 20px}
     .gate{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:34px 24px;text-align:center;box-shadow:var(--shadow);max-width:520px;margin:40px auto}
     .gate h2{margin:0 0 6px;font-size:19px}
