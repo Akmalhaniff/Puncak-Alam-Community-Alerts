@@ -1,0 +1,55 @@
+name: Weekly database backup
+
+# Every Sunday 3 am Malaysia time: dump the Neon database, encrypt it, and keep it as a
+# workflow artifact for 90 days. The repo is public, so the dump is encrypted (AES-256)
+# with BACKUP_PASSPHRASE before upload; without the passphrase the file is unreadable.
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   BACKUP_DATABASE_URL  the Neon *direct* (unpooled) connection string
+#   BACKUP_PASSPHRASE    a long random passphrase; keep a copy somewhere safe
+#
+# Restore: download the artifact, then
+#   gpg --decrypt jiran-backup.sql.gz.gpg | gunzip | psql "<database url>"
+
+on:
+  schedule:
+    - cron: '0 19 * * 6'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check secrets
+        env:
+          DB: ${{ secrets.BACKUP_DATABASE_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DB" ] || [ -z "$PASS" ]; then
+            echo "::error::Add BACKUP_DATABASE_URL and BACKUP_PASSPHRASE under Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
+      - name: Dump and encrypt
+        env:
+          DB: ${{ secrets.BACKUP_DATABASE_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          docker run --rm -e DB postgres:18 sh -c 'pg_dump --no-owner --no-privileges "$DB"' | gzip -9 > dump.sql.gz
+          test -s dump.sql.gz
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 \
+            --output jiran-backup.sql.gz.gpg dump.sql.gz 3<<<"$PASS"
+          rm dump.sql.gz
+          ls -l jiran-backup.sql.gz.gpg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jiran-backup-${{ github.run_number }}
+          path: jiran-backup.sql.gz.gpg
+          retention-days: 90
+          if-no-files-found: error

@@ -13,6 +13,8 @@ import { parsePhoto } from './src/lib/photos.js';
 import { coordsFromGoogleMapsUrl, distanceKm, isAllowedMapsLink } from './src/lib/geo.js';
 import { metaTags, previewFor } from './src/lib/og.js';
 import { HOTSPOT_SEED } from './src/lib/hotspots-seed.js';
+import { MET_API, MET_PAGE, relevantWarnings } from './src/lib/met.js';
+import { channelText, flaggedAdminText, makeTelegram } from './src/lib/telegram.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -195,11 +197,35 @@ async function getRadarFrame() {
   return data;
 }
 
+// ---------- official MET Malaysia warnings (data.gov.my, free) ----------
+// Cached for 10 minutes so many viewers cost one upstream request. On an upstream failure the last good
+// answer is kept, so a hiccup at data.gov.my doesn't make a live warning disappear.
+const MET_CACHE_MS = 10 * 60 * 1000;
+let metCache = null;
+async function getMetWarnings() {
+  if (metCache && Date.now() - metCache.at < MET_CACHE_MS) return relevantWarnings(metCache.raw);
+  try {
+    const res = await fetch(process.env.MET_API_URL || MET_API, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(`data.gov.my HTTP ${res.status}`);
+    const raw = await res.json();
+    if (!Array.isArray(raw)) throw new Error('Unexpected data.gov.my response');
+    metCache = { at: Date.now(), raw };
+  } catch (err) {
+    if (!metCache) throw err;
+    console.warn('MET warnings: using last good copy:', err.message);
+    metCache.at = Date.now() - MET_CACHE_MS + 60 * 1000; // retry in a minute
+  }
+  return relevantWarnings(metCache.raw);
+}
+
+// ---------- Telegram (channel posts and admin alerts; off unless configured) ----------
+const telegram = makeTelegram();
+
 // ---------- push notifications ----------
 // Needs VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY (generate once with `npx web-push generate-vapid-keys`).
 const PUSH_ENABLED = !!(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY);
 if (PUSH_ENABLED) {
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'https://puncak-alam-community-alerts.ai.studio',
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'https://jiran-puncak-alam.onrender.com',
     process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
 }
 const PUSH_RADII = new Set([2, 5, 10]);
@@ -264,16 +290,22 @@ async function seedHotspots() {
 }
 
 // ---------- the page, with link previews for WhatsApp ----------
+// Cloudflare Web Analytics (free, no cookies, no consent banner). Only added when CF_BEACON_TOKEN is set.
+function analyticsTag(token) {
+  if (!/^[a-f0-9]{32}$/i.test(token || '')) return '';
+  return `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${token}"}'></script>`;
+}
 // The donate button is shown straight in the page when the DuitNow QR image exists (no extra request, no layout jump).
 const DONATE_QR = fs.existsSync(path.join(__dirname, 'icons', 'duitnow-qr.jpg'));
 const INDEX_TEMPLATE = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8')
   .replace('id="donateBtn" hidden', DONATE_QR ? 'id="donateBtn"' : 'id="donateBtn" hidden')
-  .replace('<!--DONATE-->', '');
+  .replace('<!--DONATE-->', '')
+  .replace('<!--ANALYTICS-->', analyticsTag(process.env.CF_BEACON_TOKEN));
 const OG_MARKER = '<!--OG-->';
-// Public address for link previews. AI Studio's proxy hands the app an internal Host (localhost:3000), and
+// Public address for link previews. Some proxies hand the app an internal Host (localhost:3000), and
 // WhatsApp needs a public image URL, so internal hosts are replaced by PUBLIC_URL. Set PUBLIC_URL to change it,
 // or to an empty string to always use the request's own host.
-const PUBLIC_URL = (process.env.PUBLIC_URL ?? 'https://puncak-alam-community-alerts.ai.studio').replace(/\/+$/, '');
+const PUBLIC_URL = (process.env.PUBLIC_URL ?? 'https://jiran-puncak-alam.onrender.com').replace(/\/+$/, '');
 function siteOrigin(req) {
   const host = (req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim();
   const internal = /^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|0\.0\.0\.0)(:\d+)?$/i.test(host);
@@ -368,10 +400,16 @@ app.post('/api/reports/:id/flag', rateLimitConfirms, async (req, res) => {
   const decoded = await verifyToken(req);
   if (!decoded) return res.status(401).json({ error: 'Sign in to report a problem.' });
   try {
-    const [report] = await db.select({ id: reports.id }).from(reports).where(eq(reports.id, id)).limit(1);
+    const [report] = await db.select({ id: reports.id, type: reports.type, area: reports.area, reviewed: reports.reviewed, flags: flagCount.mapWith(Number) })
+      .from(reports).where(eq(reports.id, id)).limit(1);
     if (!report) return res.status(404).json({ error: 'Report not found.' });
-    await db.insert(reportFlags).values({ reportId: id, voterKey: voterKey(req, decoded) }).onConflictDoNothing();
+    const added = await db.insert(reportFlags).values({ reportId: id, voterKey: voterKey(req, decoded) }).onConflictDoNothing().returning({ id: reportFlags.reportId });
     res.json({ id, flagged: true });
+    // This flag is the one that hid the post: tell the admin once.
+    if (added.length && !report.reviewed && report.flags + 1 === FLAG_HIDE_THRESHOLD) {
+      invalidateReportsCache();
+      if (telegram.adminEnabled) telegram.toAdmin(flaggedAdminText(report, siteOrigin(req), FLAG_HIDE_THRESHOLD));
+    }
   } catch (err) {
     console.error('Failed to flag report:', err);
     res.status(500).json({ error: 'Failed to update report' });
@@ -503,6 +541,16 @@ app.get('/api/radar', async (_req, res) => {
   }
 });
 
+app.get('/api/met-warnings', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json({ warnings: await getMetWarnings(), source: MET_PAGE });
+  } catch (err) {
+    console.warn('MET warnings unavailable:', err.message);
+    res.status(503).json({ error: 'Weather warnings unavailable' });
+  }
+});
+
 app.get('/api/push/key', (_req, res) => {
   if (!PUSH_ENABLED) return res.status(404).json({ error: 'Notifications are not set up.' });
   res.json({ publicKey: process.env.VAPID_PUBLIC_KEY });
@@ -574,6 +622,7 @@ app.post('/api/reports', rateLimitWrites, async (req, res) => {
     });
     res.status(201).json(created);
     notifyNearby(created); // fire-and-forget; never delays the reply
+    if (telegram.channelEnabled) telegram.toChannel(channelText(created, siteOrigin(req)));
   } catch (err) {
     console.error('Failed to create report:', err);
     res.status(500).json({ error: 'Failed to create report' });

@@ -5,6 +5,8 @@ import { validateReport, validateHotspot, inBounds } from '../src/lib/validation
 import { stripJpegMetadata, parsePhoto } from '../src/lib/photos.js';
 import { distanceKm, coordsFromGoogleMapsUrl, isAllowedMapsLink } from '../src/lib/geo.js';
 import { previewFor, metaTags } from '../src/lib/og.js';
+import { coversPuncakAlam, relevantWarnings } from '../src/lib/met.js';
+import { channelText, flaggedAdminText, makeTelegram } from '../src/lib/telegram.js';
 
 // A tiny well-formed JPEG: SOI, APP0 (JFIF), SOS + data, EOI.
 const APP0 = Buffer.from([0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00]);
@@ -109,4 +111,44 @@ test('link preview for the home page uses the wide card image', () => {
   const p = previewFor(null, 'https://x.test');
   assert.equal(p.image, 'https://x.test/icons/og-image.png');
   assert.ok(metaTags(p).includes('og:image:width'));
+});
+
+test('MET: a warning covers Puncak Alam for all of Selangor or a district list with Kuala Selangor', () => {
+  assert.ok(coversPuncakAlam('Hujan lebat di Selangor • Perak'));
+  assert.ok(coversPuncakAlam('Selangor (Petaling, Kuala Selangor dan Klang)'));
+  assert.ok(!coversPuncakAlam('Selangor (Petaling, Hulu Langat dan Sepang)'));
+  assert.ok(!coversPuncakAlam('Perak (Kinta) • Johor'));
+  assert.ok(!coversPuncakAlam(''));
+});
+
+test('MET: expired, sea and no-advisory warnings are dropped; times are Malaysian time', () => {
+  const now = new Date('2026-12-01T12:00:00Z'); // 8 pm in Malaysia
+  const w = (title_bm, valid_to, text_bm = 'Selangor', title_en = title_bm) => ({ warning_issue: { issued: '2026-12-01T15:00:00', title_bm, title_en }, valid_from: '2026-12-01T15:00:00', valid_to, text_bm, text_en: '' });
+  const out = relevantWarnings([
+    w('Amaran Ribut Petir', '2026-12-01T21:00:00'),
+    w('Amaran Hujan Lebat', '2026-12-01T19:59:00'), // ended a minute ago (MYT)
+    w('Amaran Angin Kencang dan Laut Bergelora', '2026-12-09T00:00:00', 'Perairan Selangor', 'Rough Seas'),
+    w('Tiada Nasihat', null, 'Selangor', 'No Advisory'),
+    w('Amaran Ribut Petir', '2026-12-01T21:00:00', 'Johor'),
+  ], now);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].title.ms, 'Amaran Ribut Petir');
+  assert.equal(out[0].to, '2026-12-01T13:00:00.000Z');
+  assert.deepEqual(relevantWarnings(null), []);
+});
+
+test('Telegram texts: channel post and admin alert', () => {
+  const t = channelText({ id: 9, type: 'flood', area: 'Seksyen 2', details: 'Air naik cepat', waterLevel: 'waist' }, 'https://x.test');
+  assert.equal(t, '🌊 Banjir: Seksyen 2 · paras pinggang\nAir naik cepat\n\nhttps://x.test/?r=9');
+  assert.ok(channelText({ id: 1, type: 'event', area: 'A', details: 'x'.repeat(900) }, 'o').includes('x'.repeat(500) + '…'));
+  assert.match(flaggedAdminText({ type: 'event', area: 'Dewan' }, 'https://x.test', 3), /3 laporan[\s\S]*📅 Acara: Dewan[\s\S]*https:\/\/x\.test\/admin/);
+});
+
+test('Telegram is off without a token, and never throws on network errors', async () => {
+  const off = makeTelegram({ TELEGRAM_CHANNEL_ID: '@c' }, () => { throw new Error('should not fetch'); });
+  assert.equal(off.channelEnabled, false);
+  assert.equal(await off.toChannel('hi'), false);
+  const broken = makeTelegram({ TELEGRAM_BOT_TOKEN: 't', TELEGRAM_ADMIN_CHAT_ID: '1' }, async () => { throw new Error('offline'); });
+  assert.equal(broken.adminEnabled, true);
+  assert.equal(await broken.toAdmin('hi'), false);
 });

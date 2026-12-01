@@ -2,12 +2,39 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import * as webpush from 'web-push';
+import http from 'node:http';
 import { startApp, spawnServer } from './helpers.js';
 
 const vapid = webpush.generateVAPIDKeys();
 let app;
-before(async () => { app = await startApp({ VAPID_PUBLIC_KEY: vapid.publicKey, VAPID_PRIVATE_KEY: vapid.privateKey }); });
-after(async () => { await app?.stop(); });
+
+// A stand-in for Telegram and data.gov.my, so the tests need no network or accounts.
+const telegramSent = [];
+const metFeed = [
+  { warning_issue: { issued: '2026-12-01T15:00:00', title_bm: 'Amaran Ribut Petir', title_en: 'Thunderstorms Warning' }, valid_from: '2026-12-01T15:00:00', valid_to: '2099-12-01T20:00:00', heading_en: 'THUNDERSTORMS WARNING', text_bm: 'Ribut petir dijangka di negeri Selangor (Petaling, Kuala Selangor dan Klang).', text_en: 'Thunderstorms are expected over Selangor (Petaling, Kuala Selangor and Klang).' },
+  { warning_issue: { issued: '2026-12-01T16:30:00', title_bm: 'Amaran Angin Kencang dan Laut Bergelora', title_en: 'Strong Winds and Rough Seas Warning' }, valid_from: '2026-12-01T00:00:00', valid_to: '2099-12-03T23:59:59', heading_en: 'STRONG WINDS AND ROUGH SEAS', text_bm: 'Perairan Selangor', text_en: 'Waters of Selangor' },
+];
+const fakeUpstream = http.createServer((req, res) => {
+  let body = '';
+  req.on('data', c => { body += c; });
+  req.on('end', () => {
+    res.setHeader('content-type', 'application/json');
+    if (req.url.startsWith('/met')) return res.end(JSON.stringify(metFeed));
+    telegramSent.push({ url: req.url, ...JSON.parse(body || '{}') });
+    res.end('{"ok":true}');
+  });
+});
+
+before(async () => {
+  await new Promise(r => fakeUpstream.listen(0, '127.0.0.1', r));
+  const upstream = `http://127.0.0.1:${fakeUpstream.address().port}`;
+  app = await startApp({
+    VAPID_PUBLIC_KEY: vapid.publicKey, VAPID_PRIVATE_KEY: vapid.privateKey,
+    TELEGRAM_API: upstream, TELEGRAM_BOT_TOKEN: 'test-token', TELEGRAM_CHANNEL_ID: '@test_channel',
+    MET_API_URL: `${upstream}/met`,
+  });
+});
+after(async () => { await app?.stop(); fakeUpstream.close(); });
 
 const flood = (extra = {}) => ({ type: 'flood', status: 'danger', area: 'TEST Depan Proton', details: 'Air naik', lat: 3.2409, lng: 101.4414, ...extra });
 const tinyJpeg = 'data:image/jpeg;base64,' + Buffer.from([0xff, 0xd8, 0xff, 0xe1, 0x00, 0x0c, ...Buffer.from('Exif\0\0GPS!'), 0xff, 0xda, 0x00, 0x04, 1, 2, 3, 0xff, 0xd9]).toString('base64');
@@ -192,4 +219,31 @@ test('reports (and their photos) older than 7 days are deleted automatically', a
   } finally {
     second.stop();
   }
+});
+
+test('a new post is sent to the Telegram channel as plain text with its link', async () => {
+  const { data: r } = await app.api('POST', '/api/reports', { ip: freshIp(), body: flood({ area: 'TEST telegram <b>spot</b>', waterLevel: 'knee' }) });
+  let msg;
+  for (let i = 0; i < 50 && !msg; i++) { msg = telegramSent.find(m => m.text?.includes('TEST telegram')); if (!msg) await new Promise(r => setTimeout(r, 50)); }
+  assert.ok(msg, 'channel message sent');
+  assert.equal(msg.url, '/bottest-token/sendMessage');
+  assert.equal(msg.chat_id, '@test_channel');
+  assert.equal(msg.parse_mode, undefined);
+  assert.match(msg.text, /^🌊 Banjir: TEST telegram <b>spot<\/b> · paras lutut/);
+  assert.ok(msg.text.endsWith(`/?r=${r.id}`));
+});
+
+test('MET warnings: only land warnings that cover Puncak Alam reach the page', async () => {
+  const { status, data } = await app.api('GET', '/api/met-warnings');
+  assert.equal(status, 200);
+  assert.equal(data.warnings.length, 1);
+  assert.equal(data.warnings[0].title.ms, 'Amaran Ribut Petir');
+  assert.match(data.source, /^https:\/\/www\.met\.gov\.my\//);
+});
+
+test('the page has the MET banner slot and no analytics tag unless configured', async () => {
+  const { data } = await app.api('GET', '/');
+  assert.ok(data.includes('id="metAlert"'));
+  assert.ok(!data.includes('<!--ANALYTICS-->'));
+  assert.ok(!data.includes('cloudflareinsights'));
 });

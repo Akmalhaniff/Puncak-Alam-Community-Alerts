@@ -25,6 +25,9 @@ Posts appear in a shared feed and can optionally include a map pin. Neighbours c
 - **Link previews**: shared links show a proper preview in WhatsApp; a report link (`/?r=<id>`) shows that report's title, water level and photo.
 - **Seasonal flood layer**: historical flood-prone spots can be toggled on the map and are edited in Admin → Hotspots (paste a Google Maps link to fill in the location).
 - **Shared cache**: the report list is cached for 30 seconds on the server, so many viewers cost the database the same as one and Neon's free compute can sleep.
+- **Official MET Malaysia warnings**: a banner shows MetMalaysia's current land warnings (thunderstorms, heavy or continuous rain) when they cover Selangor as a whole or the Kuala Selangor district. Data comes free from [data.gov.my](https://developer.data.gov.my/realtime-api/weather) and is cached for 10 minutes.
+- **Telegram channel (optional)**: every new post is sent to a public Telegram channel as plain text with its link, and the admin gets a private Telegram message when a post is hidden by 3 flags.
+- **Visitor stats (optional)**: [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/), free and cookie-free, added only when `CF_BEACON_TOKEN` is set.
 - **Spam limits**: the server checks every post (known types and statuses only, length limits, map point must be near Puncak Alam). Each connection can post at most 5 posts per 10 minutes.
 
 ## Admin page
@@ -62,9 +65,24 @@ npm start
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | For flood alerts | Web-push keys (`npx web-push generate-vapid-keys`). Without them the alerts button is hidden |
 | `DATABASE_URL` | Yes (or the `SQL_*` set below) | Postgres connection string, e.g. Neon's *pooled* connection string ending in `?sslmode=require` |
 | `SQL_HOST`, `SQL_USER`, `SQL_PASSWORD`, `SQL_DB_NAME` | Only without `DATABASE_URL` | Separate connection settings (the original Cloud SQL setup) |
-| `PORT` | No (default `3000`) | Port to listen on; set automatically by Cloud Run and most hosts |
+| `PORT` | No (default `3000`) | Port to listen on; set automatically by Render and most hosts |
+| `NODE_VERSION` | On Render | `24` (the server needs Node 22.18 or newer) |
+| `PUBLIC_URL` | No (default `https://jiran-puncak-alam.onrender.com`) | Public address used in link previews when the request arrives with an internal host |
+| `TELEGRAM_BOT_TOKEN` | For Telegram | Bot token from [@BotFather](https://t.me/BotFather) |
+| `TELEGRAM_CHANNEL_ID` | For channel posts | The channel's `@username` (the bot must be an admin of the channel) |
+| `TELEGRAM_ADMIN_CHAT_ID` | For flag alerts | Your own numeric Telegram chat id (send the bot a message first) |
+| `CF_BEACON_TOKEN` | For visitor stats | The 32-character token from Cloudflare Web Analytics |
 
 Firebase project settings come from `firebase-applet-config.json`. These are public web-app values, not secrets.
+
+## Hosting (free)
+
+The live site runs on [Render](https://render.com)'s free web service, deployed from `main` on every push:
+
+- Build command `npm install --no-audit --no-fund`, start command `npm start`, region Singapore, plan Free.
+- `.github/workflows/keep-awake.yml` pings the site every 10 minutes so the free plan doesn't sleep. GitHub pauses scheduled workflows after 60 days without commits; re-enable it under the Actions tab.
+- `.github/workflows/backup.yml` makes an encrypted database backup every Sunday, kept as a workflow artifact for 90 days. It needs the `BACKUP_DATABASE_URL` and `BACKUP_PASSPHRASE` repository secrets; the file explains how to restore.
+- The site's address must be listed under Firebase → Authentication → Settings → Authorized domains for Google sign-in.
 
 ## Tests
 
@@ -85,6 +103,7 @@ Runs unit tests and API tests against the real server with an in-memory Postgres
 | `POST` | `/api/reports/:id/confirm` | Confirm a post as useful or seen (one per person) |
 | `POST` | `/api/reports/:id/flag` | Report a problem (one per person; 3 hide the report) |
 | `GET` | `/api/hotspots` | Flood-prone spots shown on the map |
+| `GET` | `/api/met-warnings` | Current MET Malaysia warnings that cover Puncak Alam |
 | `GET` | `/api/me` | The signed-in user's id and admin flag |
 
 The server only serves `index.html` and `firebase-applet-config.json` to browsers. Server code, `src/` and `node_modules/` are never exposed.
