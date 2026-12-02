@@ -15,6 +15,7 @@ import { coordsFromGoogleMapsUrl, distanceKm, isAllowedMapsLink } from './src/li
 import { metaTags, previewFor } from './src/lib/og.js';
 import { HOTSPOT_SEED } from './src/lib/hotspots-seed.js';
 import { MET_API, MET_PAGE, relevantWarnings } from './src/lib/met.js';
+import { RIVER_API, RIVER_PAGE, RIVER_STATIONS, parseStation } from './src/lib/river.js';
 import { channelText, flaggedAdminText, makeTelegram } from './src/lib/telegram.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -221,6 +222,34 @@ async function getMetWarnings() {
     metCache.at = Date.now() - MET_CACHE_MS + 60 * 1000; // retry in a minute
   }
   return relevantWarnings(metCache.raw);
+}
+
+// ---------- official river levels (JPS Selangor, free) ----------
+// Each gauge is fetched separately and cached for 10 minutes; a gauge that fails keeps its last good reading,
+// which the page shows as out of date once it is more than 3 hours old.
+const RIVER_CACHE_MS = 10 * 60 * 1000;
+const riverRaw = new Map(); // station id -> last good API answer
+let riverFetchedAt = 0, riverInFlight = null;
+async function refreshRiver() {
+  const base = process.env.RIVER_API_URL || RIVER_API;
+  await Promise.all(RIVER_STATIONS.map(async st => {
+    try {
+      const res = await fetch(`${base}${st.id}`, { signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      riverRaw.set(st.id, await res.json());
+    } catch (err) {
+      console.warn(`River level ${st.id}: ${err.message}`);
+    }
+  }));
+  riverFetchedAt = Date.now();
+}
+async function getRiverLevels() {
+  if (Date.now() - riverFetchedAt >= RIVER_CACHE_MS) {
+    riverInFlight ??= refreshRiver().finally(() => { riverInFlight = null; });
+    await riverInFlight;
+  }
+  const now = new Date();
+  return RIVER_STATIONS.map(st => parseStation(st, riverRaw.get(st.id), now)).filter(Boolean);
 }
 
 // ---------- Telegram (channel posts and admin alerts; off unless configured) ----------
@@ -553,6 +582,18 @@ app.get('/api/met-warnings', async (_req, res) => {
   } catch (err) {
     console.warn('MET warnings unavailable:', err.message);
     res.status(503).json({ error: 'Weather warnings unavailable' });
+  }
+});
+
+app.get('/api/river-levels', async (_req, res) => {
+  try {
+    const stations = await getRiverLevels();
+    if (!stations.length) return res.status(503).json({ error: 'River levels unavailable' });
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json({ stations, source: RIVER_PAGE });
+  } catch (err) {
+    console.warn('River levels unavailable:', err.message);
+    res.status(503).json({ error: 'River levels unavailable' });
   }
 });
 

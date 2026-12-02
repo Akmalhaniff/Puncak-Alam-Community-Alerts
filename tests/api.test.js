@@ -20,6 +20,12 @@ const fakeUpstream = http.createServer((req, res) => {
   req.on('end', () => {
     res.setHeader('content-type', 'application/json');
     if (req.url.startsWith('/met')) return res.end(JSON.stringify(metFeed));
+    if (req.url.startsWith('/river/')) {
+      const id = Number(req.url.slice('/river/'.length));
+      if (id === 1173) { res.statusCode = 500; return res.end('{}'); } // one gauge down
+      const nowMyt = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19);
+      return res.end(JSON.stringify({ waterLevel1: id === 160 ? 7.1 : 3.8, wL1SPNormal: 3.7, wL1SPAlert: 4.7, wL1SPWarning: 7, wL1SPDanger: 7.5, lastUpdate: nowMyt }));
+    }
     telegramSent.push({ url: req.url, ...JSON.parse(body || '{}') });
     res.end('{"ok":true}');
   });
@@ -32,6 +38,7 @@ before(async () => {
     VAPID_PUBLIC_KEY: vapid.publicKey, VAPID_PRIVATE_KEY: vapid.privateKey,
     TELEGRAM_API: upstream, TELEGRAM_BOT_TOKEN: 'test-token', TELEGRAM_CHANNEL_ID: '@test_channel',
     MET_API_URL: `${upstream}/met`,
+    RIVER_API_URL: `${upstream}/river/`,
   });
 });
 after(async () => { await app?.stop(); fakeUpstream.close(); });
@@ -239,6 +246,13 @@ test('MET warnings: only land warnings that cover Puncak Alam reach the page', a
   assert.equal(data.warnings.length, 1);
   assert.equal(data.warnings[0].title.ms, 'Amaran Ribut Petir');
   assert.match(data.source, /^https:\/\/www\.met\.gov\.my\//);
+});
+
+test('river levels: nearby JPS gauges with a status; a failing gauge is left out', async () => {
+  const { status, data } = await app.api('GET', '/api/river-levels');
+  assert.equal(status, 200);
+  assert.deepEqual(data.stations.map(s => [s.id, s.status, s.stale]), [[1160, 'normal', false], [160, 'warning', false]]);
+  assert.match(data.source, /^https:\/\/publicinfobanjir\.water\.gov\.my\//);
 });
 
 test('the page has the MET banner slot and no analytics tag unless configured', async () => {

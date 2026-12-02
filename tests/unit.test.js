@@ -6,6 +6,7 @@ import { stripJpegMetadata, parsePhoto } from '../src/lib/photos.js';
 import { distanceKm, coordsFromGoogleMapsUrl, isAllowedMapsLink } from '../src/lib/geo.js';
 import { previewFor, metaTags } from '../src/lib/og.js';
 import { coversPuncakAlam, relevantWarnings } from '../src/lib/met.js';
+import { parseStation, riverStatus } from '../src/lib/river.js';
 import { channelText, flaggedAdminText, makeTelegram } from '../src/lib/telegram.js';
 
 // A tiny well-formed JPEG: SOI, APP0 (JFIF), SOS + data, EOI.
@@ -173,4 +174,25 @@ test('Telegram logs say why a send failed, never the token, and retry once on ne
   } finally {
     console.warn = warn;
   }
+});
+
+test('river: status comes from the station levels', () => {
+  const lv = { alert: 4.7, warning: 5.0, danger: 5.3 };
+  assert.equal(riverStatus(3.75, lv), 'normal');
+  assert.equal(riverStatus(4.7, lv), 'alert');
+  assert.equal(riverStatus(5.1, lv), 'warning');
+  assert.equal(riverStatus(6, lv), 'danger');
+});
+
+test('river: parses a JPS reading, marks old ones stale and drops missing ones', () => {
+  const st = { id: 1160, name: { ms: 'A', en: 'A' } };
+  const raw = { waterLevel1: 4.812, wL1SPNormal: 3.7, wL1SPAlert: 4.7, wL1SPWarning: 5, wL1SPDanger: 5.3, lastUpdate: '2026-12-02T10:30:00' };
+  const fresh = parseStation(st, raw, new Date('2026-12-02T03:00:00Z'));
+  assert.equal(fresh.level, 4.81);
+  assert.equal(fresh.status, 'alert');
+  assert.equal(fresh.updated, '2026-12-02T02:30:00.000Z'); // JPS times are Malaysian time
+  assert.equal(fresh.stale, false);
+  assert.equal(parseStation(st, raw, new Date('2026-12-02T08:00:00Z')).stale, true);
+  assert.equal(parseStation(st, { ...raw, waterLevel1: -9999 }), null);
+  assert.equal(parseStation(st, null), null);
 });

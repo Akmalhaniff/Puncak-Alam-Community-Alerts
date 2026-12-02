@@ -181,6 +181,38 @@
     .notice-small{display:block;margin-top:2px;color:var(--muted);font-size:11px}
     .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
+    /* ---- Offline: showing the last saved board ---- */
+    .offline-bar{display:flex;gap:10px;align-items:center;margin-bottom:14px;padding:10px 14px;border-radius:14px;background:#eef1f4;border:1px solid #d5dbe2;color:#33404d;font-size:12.5px;box-shadow:var(--shadow-sm)}
+    .offline-bar b{color:#1d2833}
+
+    /* ---- Official JPS river levels ---- */
+    .river-strip{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px;padding:9px 14px;border-radius:14px;background:var(--white);border:1px solid var(--line);box-shadow:var(--shadow-sm);font-size:12px}
+    .river-strip .river-kicker{font-weight:800;color:var(--ink);margin-right:2px}
+    .river-chip{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--cream);color:var(--ink-soft);white-space:nowrap}
+    .river-chip i{width:8px;height:8px;border-radius:50%;background:var(--green)}
+    .river-chip b{color:var(--ink)}
+    .river-chip.alert{background:var(--amber-bg);border-color:#f1d9a8}.river-chip.alert i{background:#e0a030}
+    .river-chip.warning{background:#ffe9dc;border-color:#f6c7a8}.river-chip.warning i{background:#e06a20}
+    .river-chip.danger{background:var(--red-bg);border-color:#f2c9c3;color:#7a2219}.river-chip.danger i{background:var(--red)}
+    .river-chip.stale{opacity:.6}.river-chip.stale i{background:#c5ccd3}
+    .river-strip a{color:var(--green);font-weight:700;font-size:11px;margin-left:auto}
+
+    /* ---- Main roads out, summarised from neighbours' flood and road posts ---- */
+    .roads-card{margin-bottom:14px;padding:12px 16px;border-radius:16px;background:var(--white);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+    .roads-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+    .roads-head h2{font-size:14px;margin:0}
+    .roads-head small{color:var(--muted);font-size:11px}
+    .roads-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+    .road{display:flex;gap:8px;align-items:center;text-align:left;width:100%;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--cream);font:inherit;color:var(--ink);font-size:12px}
+    button.road{cursor:pointer}
+    button.road:hover{border-color:var(--line-strong)}
+    .road i{width:10px;height:10px;border-radius:50%;flex:none;background:#c5ccd3}
+    .road.blocked{background:var(--red-bg);border-color:#f2c9c3}.road.blocked i{background:var(--red)}
+    .road.caution{background:var(--amber-bg);border-color:#f1d9a8}.road.caution i{background:#e0a030}
+    .road.clear i{background:var(--green)}
+    .road b{display:block;font-size:12.5px}
+    .road span{display:block;color:var(--ink-soft);font-size:11px}
+
     /* ---- Official MET Malaysia warning ---- */
     .met-alert{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;padding:12px 16px;border-radius:16px;background:var(--amber-bg);border:1px solid #f1d9a8;color:#5a3a08;box-shadow:var(--shadow-sm)}
     .met-alert .met-icon{width:30px;height:30px;border-radius:10px;background:#ffe6b3;display:grid;place-items:center;font-size:16px;flex:none}
@@ -431,6 +463,21 @@
     .level-pick input:checked + span{border-color:var(--red);background:var(--red-bg);box-shadow:0 0 0 2px rgba(194,70,56,.2)}
 
     /* ---- Donate & Inbox Dialogs ---- */
+    .sos-tool{border-color:#f2c9c3;color:var(--red)}
+    .sos-dialog{width:min(560px,calc(100vw - 24px))}
+    .sos-body{padding:4px 22px 22px}
+    .sos-body h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+    .sos-big{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .sos-big a{display:flex;flex-direction:column;align-items:center;padding:12px;border-radius:14px;background:var(--red);color:#fff;text-decoration:none;font-weight:800;font-size:22px}
+    .sos-big a small{font-size:11px;font-weight:600;opacity:.9}
+    .sos-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+    .sos-list li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--cream);font-size:12.5px}
+    .sos-list li b{display:block}
+    .sos-list li span{color:var(--ink-soft);font-size:11px}
+    .sos-list a.call{flex:none;padding:7px 12px;border-radius:999px;background:var(--green-deep);color:#fff;text-decoration:none;font-weight:700;font-size:12px;white-space:nowrap}
+    .sos-list a.map-link{flex:none;padding:7px 12px;border-radius:999px;border:1px solid var(--line-strong);color:var(--ink);text-decoration:none;font-weight:700;font-size:12px;white-space:nowrap}
+    .sos-note{font-size:11.5px;color:var(--muted);margin:12px 0 0;line-height:1.5}
+    .sos-note a{color:var(--green);font-weight:700}
     .donate-body{padding:18px 22px 22px;text-align:center}
     .donate-body p{font-size:13px;color:var(--ink-soft);margin:0 0 14px}
     .donate-qr{display:block;width:min(340px,86vw);height:auto;margin:0 auto 6px;border-radius:14px;border:1px solid var(--line);background:#fff;padding:6px}
@@ -564,7 +611,10 @@
       </div>
     </section>
 
+    <div class="offline-bar" id="offlineBar" role="status" hidden></div>
     <div class="met-alert" id="metAlert" role="status" hidden></div>
+    <div class="river-strip" id="riverStrip" hidden></div>
+    <section class="roads-card" id="roadsCard" aria-labelledby="roadsTitle" hidden></section>
 
     <div class="meta-strip">
       <div class="notice">
@@ -572,6 +622,7 @@
         <div><span data-t-html="notice"></span><small class="notice-small" data-t="notice_retention"></small></div>
       </div>
       <div class="tools">
+        <button type="button" class="tool-btn sos-tool" id="sosOpenBtn"><span aria-hidden="true">🆘</span><span data-t="sos_btn"></span></button>
         <button type="button" class="tool-btn jump-map" id="jumpMapBtn"><span aria-hidden="true">🗺️</span><span data-t="map_section_title"></span></button>
         <button type="button" class="tool-btn inbox-tool" id="inboxOpenBtn" hidden><span aria-hidden="true">✉️</span><span data-t="inbox_btn"></span><span class="inbox-count" id="inboxCount" hidden></span></button>
         <button type="button" class="tool-btn" id="notifyBtn" hidden><span aria-hidden="true">🔔</span><span id="notifyLabel"></span></button>
@@ -693,6 +744,14 @@
     </form>
   </dialog>
 
+  <dialog id="sosDialog" class="sos-dialog">
+    <div class="modal-head">
+      <div><h2 data-t="sos_title"></h2><p data-t="sos_sub"></p></div>
+      <button class="x" type="button" data-close data-t-aria="close">×</button>
+    </div>
+    <div class="sos-body" id="sosBody"></div>
+  </dialog>
+
   <dialog id="donateDialog">
     <div class="modal-head">
       <div><h2 data-t="donate_title"></h2></div>
@@ -801,6 +860,14 @@
         age_now: 'baru tadi', age_min: '{n} minit lalu', age_hr: '{n} jam lalu', age_day: '{n} hari lalu',
         empty: 'Belum ada makluman di sini. Jadilah jiran pertama yang berkongsi sesuatu yang berguna.',
         older_show: 'Tunjuk {n} makluman lama', older_hide: 'Sorok makluman lama',
+        river_kicker: '🌊 Paras sungai (JPS)', river_normal: 'Normal', river_alert: 'Waspada', river_warning: 'Amaran', river_danger: 'Bahaya', river_stale: 'data lama', river_source: 'Sumber: JPS', river_title: 'Bacaan {time}',
+        sos_btn: 'Kecemasan', sos_title: 'Nombor kecemasan & pusat pemindahan', sos_sub: 'Simpan halaman ini. Ia masih boleh dibuka tanpa internet selepas dibuka sekali.',
+        sos_call_now: 'Bahaya kepada nyawa? Telefon sekarang', sos_999: 'Polis, bomba, ambulans', sos_112: 'Dari telefon bimbit',
+        sos_local: 'Talian berdekatan', sos_hospitals: 'Hospital (kecemasan)', sos_flood: 'Banjir & bencana',
+        sos_pps: 'Pusat pemindahan (PPS)', sos_pps_live: 'PPS yang dibuka sekarang: JKM InfoBencana (Selangor)', sos_pps_past: 'PPS yang digunakan semasa banjir Puncak Alam/Ijok Nov 2026 (dari laporan berita; semak InfoBencana dulu):',
+        sos_map: 'Peta', sos_call: 'Telefon', sos_note: 'Puncak Alam belum ada balai polis atau balai bomba sendiri; panggilan 999 dihantar ke balai terdekat. Nombor disemak daripada laman rasmi pada 2 Dis 2026. Jumpa nombor salah? Beritahu admin.', sos_office_hours: 'waktu pejabat',
+        roads_title: 'Jalan utama keluar masuk', roads_sub: 'Dari laporan jiran 24 jam lepas, belum disahkan.', road_blocked: 'Banjir / ditutup dilapor', road_caution: 'Air naik, hati-hati', road_clear: 'Dilapor boleh lalu', road_none: 'Tiada laporan', road_ago: '{status} · {age}',
+        offline_bar: '<b>Tiada internet.</b> Ini laporan terakhir yang dimuat pada {time}. Laman akan dikemas kini sendiri bila talian pulih.',
         load_error: 'Tak dapat muat laporan. Semak internet dan <button type="button" class="link-btn" data-act="retry">cuba lagi</button>.',
         map_error: 'Peta tak dapat dimuat. Laporan masih ada di bawah.',
         t_pick: 'Tekan peta untuk pilih tempat.', t_picked: 'Tempat dipilih ✓',
@@ -905,6 +972,14 @@
         age_now: 'just now', age_min: '{n} min ago', age_hr: '{n} hr ago', age_day: '{n} days ago',
         empty: 'Nothing posted here yet. Be the first neighbour to share something useful.',
         older_show: 'Show {n} older posts', older_hide: 'Hide older posts',
+        river_kicker: '🌊 River levels (JPS)', river_normal: 'Normal', river_alert: 'Alert', river_warning: 'Warning', river_danger: 'Danger', river_stale: 'old reading', river_source: 'Source: JPS', river_title: 'Reading at {time}',
+        sos_btn: 'Emergency', sos_title: 'Emergency numbers & relief centres', sos_sub: 'Keep this page: once opened, it still works without internet.',
+        sos_call_now: 'Danger to life? Call now', sos_999: 'Police, fire, ambulance', sos_112: 'From a mobile phone',
+        sos_local: 'Nearby lines', sos_hospitals: 'Hospitals (emergency)', sos_flood: 'Floods & disasters',
+        sos_pps: 'Relief centres (PPS)', sos_pps_live: 'Centres open right now: JKM InfoBencana (Selangor)', sos_pps_past: 'Centres used in the Nov 2026 Puncak Alam/Ijok floods (from news reports; check InfoBencana first):',
+        sos_map: 'Map', sos_call: 'Call', sos_note: 'Puncak Alam has no police or fire station of its own yet; 999 calls go to the nearest one. Numbers checked against official websites on 2 Dec 2026. Spotted a wrong number? Tell the admin.', sos_office_hours: 'office hours',
+        roads_title: 'Main roads in and out', roads_sub: 'From neighbours’ posts in the last 24 hours, not verified.', road_blocked: 'Flooded / closed reported', road_caution: 'Water rising, take care', road_clear: 'Reported passable', road_none: 'No reports', road_ago: '{status} · {age}',
+        offline_bar: '<b>No internet.</b> Showing the last reports loaded at {time}. The page will update itself when you’re back online.',
         load_error: 'Couldn’t load reports. Check your internet and <button type="button" class="link-btn" data-act="retry">try again</button>.',
         map_error: 'The map didn’t load. Reports are still listed below.',
         t_pick: 'Tap the map to pick the spot.', t_picked: 'Spot picked ✓',
@@ -1153,13 +1228,24 @@
         if(!res.ok)throw new Error(`HTTP ${res.status}`);
         reports=await res.json();
         loadError=false;
+        // The service worker answers with the last saved copy (X-Offline) when there's no signal.
+        offlineSince=res.headers.get('X-Offline')?(res.headers.get('X-Cached-At')||''):null;
       }catch(err){
         console.warn('Failed to load reports:',err);
         loadError=true;
       }
       renderReports();
       renderAreaFilter();
+      renderOffline();
     }
+    let offlineSince=null;
+    function renderOffline(){
+      const bar=document.getElementById('offlineBar');
+      if(offlineSince===null){bar.hidden=true;bar.innerHTML='';return}
+      bar.innerHTML=`<span aria-hidden="true">📴</span><span>${t('offline_bar',{time:offlineSince?esc(fmtTime(offlineSince)):'—'})}</span>`; // trusted string from STR
+      bar.hidden=false;
+    }
+    window.addEventListener('online',()=>{fetchReports();loadMet()});
 
     function renderAreaFilter(){
       const select=document.getElementById('areaFilter');if(!select)return;
@@ -1418,6 +1504,7 @@
       }
       renderMapMarkers(list);
       renderInbox();
+      window._renderExtras?.();
     }
 
     async function markClear(id){
@@ -1658,7 +1745,7 @@
     // ----- language switch -----
     document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
     window._onLangChange=()=>{
-      renderHotspotList();renderReports();renderAreaFilter();renderPinStatus();renderNotifyButton();renderNotifySpot();updateTypeFields();renderMet();
+      renderHotspotList();renderReports();renderAreaFilter();renderPinStatus();renderNotifyButton();renderNotifySpot();updateTypeFields();renderMet();renderOffline();window._renderExtras?.();
       if(document.getElementById('radarToggle').checked)showRadar();
       if(hsPopup?.isOpen()&&hsPopupSpot)hsPopup.setHTML(hotspotPopupHtml(hsPopupSpot));
       window._renderAuth?.();
@@ -1838,6 +1925,50 @@
       setTimeout(()=>focusReport(r.id),300);
     }
 
+    // ----- main roads in and out: a summary of recent flood and road posts -----
+    // A post counts for a route when its place or text names one of the route's keywords, or its map pin is
+    // within 700 m of one of the route's known flood spots. Nothing here is official: "No reports" is not "clear".
+    const ROUTES=[
+      {id:'latar',name:{ms:'LATAR (Bulatan Daunan)',en:'LATAR (Daunan roundabout)'},kw:['latar','daunan'],at:[[3.27346,101.45929],[3.26205,101.45191]]},
+      {id:'cerakah',name:{ms:'Jln Bukit Cerakah (Avatar)',en:'Jln Bukit Cerakah (Avatar)'},kw:['cerakah','cherakah','avatar','paya jaras'],at:[[3.24649,101.47193],[3.1997,101.54617]]},
+      {id:'mokhtar',name:{ms:'Persiaran Mokhtar Dahari',en:'Persiaran Mokhtar Dahari'},kw:['mokhtar dahari','eco grandeur','mcd'],at:[[3.22319,101.45622],[3.2217,101.44787],[3.22413,101.46826]]},
+      {id:'budiman',name:{ms:'Alam Budiman → Shah Alam',en:'Alam Budiman → Shah Alam'},kw:['alam budiman','budiman'],at:[[3.14262,101.47938]]},
+      {id:'zombie',name:{ms:'Depan Zombie Seafood',en:'Zombie Seafood stretch'},kw:['zombie'],at:[[3.19552,101.43315]]},
+      {id:'ijok',name:{ms:'Ijok / Kuala Selangor',en:'Ijok / Kuala Selangor'},kw:['ijok','caledonia','parit mahang','bukit hijau','kuala selangor'],at:[[3.29458,101.43576],[3.30856,101.37849],[3.25604,101.38092]]},
+    ];
+    const ROAD_WINDOW=24*HOUR, NEAR_M=700;
+    function metresBetween(a,b){const R=6371000,rad=Math.PI/180,dLat=(b[0]-a[0])*rad,dLng=(b[1]-a[1])*rad;const h=Math.sin(dLat/2)**2+Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.sin(dLng/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+    function routeMatches(route,r){
+      const text=`${r.area||''} ${r.details||''}`.toLowerCase();
+      if(route.kw.some(k=>text.includes(k)))return true;
+      return r.lat!=null&&r.lng!=null&&route.at.some(p=>metresBetween(p,[r.lat,r.lng])<=NEAR_M);
+    }
+    function roadStatuses(){
+      const recent=reports.filter(r=>(r.type==='flood'||r.type==='road')&&ageMs(r)<=ROAD_WINDOW);
+      return ROUTES.map(route=>{
+        const latest=recent.filter(r=>routeMatches(route,r)).sort((a,b)=>new Date(b.time)-new Date(a.time))[0];
+        if(!latest)return{route,state:'none'};
+        const state=latest.status==='clear'||supersededBy(latest)?'clear':latest.status==='danger'?'blocked':'caution';
+        return{route,state,report:latest};
+      });
+    }
+    function renderRoads(){
+      const card=document.getElementById('roadsCard');
+      const list=roadStatuses();
+      // Only worth the space when something is happening: a road report, an official warning, or a high river.
+      const active=list.some(x=>x.state!=='none')||(metData?.warnings?.length>0)||riverIsHigh();
+      if(!active){card.hidden=true;card.innerHTML='';return}
+      card.innerHTML=`<div class="roads-head"><h2 id="roadsTitle">🚗 ${esc(t('roads_title'))}</h2><small>${esc(t('roads_sub'))}</small></div><div class="roads-list">`
+        +list.map(({route,state,report})=>{
+          const label=t('road_'+state), sub=report?t('road_ago',{status:label,age:ageLabel(report.time)}):label;
+          const inner=`<i aria-hidden="true"></i><div><b>${esc(L(route.name))}</b><span>${esc(sub)}</span></div>`;
+          return report?`<button type="button" class="road ${state}" data-road="${esc(report.id)}">${inner}</button>`:`<div class="road ${state}">${inner}</div>`;
+        }).join('')+`</div>`;
+      card.hidden=false;
+    }
+    let riverIsHigh=()=>false; // replaced once the river-level code below has loaded
+    document.getElementById('roadsCard').addEventListener('click',e=>{const b=e.target.closest('[data-road]');if(b)focusReport(Number(b.dataset.road))});
+
     // ----- official MET Malaysia warnings for Puncak Alam (server filters and caches them) -----
     let metData=null;
     function renderMet(){
@@ -1853,11 +1984,76 @@
       box.hidden=false;
     }
     async function loadMet(){
-      try{const res=await fetch('/api/met-warnings');if(!res.ok)return;metData=await res.json();renderMet()}catch{}
+      try{const res=await fetch('/api/met-warnings');if(!res.ok)return;metData=await res.json();renderMet();window._renderExtras?.()}catch{}
     }
     loadMet();
     setInterval(()=>{if(!document.hidden)loadMet()},10*60*1000);
 
+    // ----- official JPS river levels near Puncak Alam (server fetches and caches them) -----
+    let riverData=null;
+    riverIsHigh=()=>(riverData?.stations||[]).some(s=>!s.stale&&s.status!=='normal');
+    function renderRiver(){
+      const box=document.getElementById('riverStrip');
+      const list=riverData?.stations||[];
+      if(!list.length){box.hidden=true;box.innerHTML='';return}
+      box.innerHTML=`<span class="river-kicker">${esc(t('river_kicker'))}</span>`
+        +list.map(st=>{
+          const cls=st.stale?'stale':st.status;
+          const label=st.stale?t('river_stale'):t('river_'+st.status);
+          const title=st.updated?t('river_title',{time:fmtTime(st.updated)}):'';
+          return `<span class="river-chip ${esc(cls)}" title="${esc(title)}"><i aria-hidden="true"></i>${esc(L(st.name))} <b>${esc(st.level.toFixed(2))} m</b> · ${esc(label)}</span>`;
+        }).join('')
+        +`<a href="${esc(riverData.source)}" target="_blank" rel="noopener">${esc(t('river_source'))}</a>`;
+      box.hidden=false;
+    }
+    async function loadRiver(){
+      try{const res=await fetch('/api/river-levels');if(!res.ok)return;riverData=await res.json();renderRiver();renderRoads()}catch{}
+    }
+
+    // ----- emergency numbers and relief centres (fixed list; checked against official sites on 2 Dec 2026) -----
+    const SOS={
+      local:[
+        {name:{ms:'Balai Polis Kuala Selangor',en:'Kuala Selangor police station'},tel:'03-3289 1222'},
+        {name:{ms:'Balai Bomba Bestari Jaya',en:'Bestari Jaya fire station'},note:{ms:'balai yang biasa datang ke Puncak Alam',en:'usually responds to Puncak Alam'},tel:'03-3271 9444'},
+        {name:{ms:'Balai Bomba Kuala Selangor',en:'Kuala Selangor fire station'},tel:'03-3289 1444'},
+        {name:{ms:'APM (Pertahanan Awam) Kuala Selangor',en:'Civil Defence (APM) Kuala Selangor'},note:{ms:'pusat operasi',en:'operations centre'},tel:'03-3289 6225'},
+        {name:{ms:'MPKS (majlis perbandaran)',en:'MPKS (town council)'},note:{ms:'aduan: longkang, pokok tumbang, jalan',en:'complaints: drains, fallen trees, roads'},tel:'03-3289 1439'},
+      ],
+      hospitals:[
+        {name:{ms:'Hospital Sungai Buloh',en:'Sungai Buloh Hospital'},tel:'03-6145 4333'},
+        {name:{ms:'Hospital Shah Alam',en:'Shah Alam Hospital'},tel:'03-5526 3000'},
+      ],
+      flood:[
+        {name:{ms:'Bilik Gerakan Banjir JPS Selangor',en:'JPS Selangor flood operations room'},note:'office',tel:'03-5544 7376'},
+        {name:{ms:'NADMA (agensi bencana negara)',en:'NADMA (national disaster agency)'},tel:'03-8064 2400'},
+      ],
+      ppsLive:'https://infobencanajkmv2.jkm.gov.my/landing/index.php?a=10',
+      ppsPast:['SK Desa Aman, Ijok','SK Jaya Setia, Ijok','Sekolah Agama Batu 8 Ijok','SK Dato\' Maharaja Lela, Jeram'],
+    };
+    const telHref=n=>'tel:+6'+String(n).replace(/\D/g,'');
+    const mapsHref=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+', Selangor');
+    function sosRow(x){
+      const note=x.note==='office'?t('sos_office_hours'):x.note?L(x.note):'';
+      return `<li><div><b>${esc(L(x.name))}</b><span>${esc(x.tel)}${note?` · ${esc(note)}`:''}</span></div><a class="call" href="${esc(telHref(x.tel))}">📞 ${esc(t('sos_call'))}</a></li>`;
+    }
+    function renderSos(){
+      document.getElementById('sosBody').innerHTML=
+        `<h3>${esc(t('sos_call_now'))}</h3><div class="sos-big"><a href="tel:999">999<small>${esc(t('sos_999'))}</small></a><a href="tel:112">112<small>${esc(t('sos_112'))}</small></a></div>`
+        +`<h3>${esc(t('sos_local'))}</h3><ul class="sos-list">${SOS.local.map(sosRow).join('')}</ul>`
+        +`<h3>${esc(t('sos_hospitals'))}</h3><ul class="sos-list">${SOS.hospitals.map(sosRow).join('')}</ul>`
+        +`<h3>${esc(t('sos_flood'))}</h3><ul class="sos-list">${SOS.flood.map(sosRow).join('')}</ul>`
+        +`<h3>${esc(t('sos_pps'))}</h3><ul class="sos-list"><li><div><b><a href="${esc(SOS.ppsLive)}" target="_blank" rel="noopener">${esc(t('sos_pps_live'))} ↗</a></b></div></li></ul>`
+        +`<p class="sos-note">${esc(t('sos_pps_past'))}</p><ul class="sos-list">${SOS.ppsPast.map(n=>`<li><div><b>${esc(n)}</b></div><a class="map-link" href="${esc(mapsHref(n))}" target="_blank" rel="noopener">📍 ${esc(t('sos_map'))}</a></li>`).join('')}</ul>`
+        +`<p class="sos-note">${esc(t('sos_note'))}</p>`;
+    }
+    document.getElementById('sosOpenBtn').onclick=()=>{renderSos();openDialog('sosDialog')};
+
+    // Re-drawn whenever reports, warnings or the language change.
+    window._renderExtras=()=>{renderRoads();renderRiver();if(document.getElementById('sosDialog').open)renderSos()};
+
+    loadRiver();
+    setInterval(()=>{if(!document.hidden)loadRiver()},10*60*1000);
+    window.addEventListener('online',loadRiver);
     renderHotspotList();
     renderPinStatus();
     initMap();
